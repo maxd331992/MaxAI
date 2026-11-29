@@ -2919,7 +2919,7 @@ const ICONS = {
 /* 版本号：每次改动并部署都改成当前时间（yyyy-MM-dd.HHmm，例 v2026-11-22.1740），
    登录页左下角会显示它（BUILD · xxxKB），用来区分线上新旧版。
    同一分钟内连续部署，就在后面加 -r2 / -r3 … */
-const BUILD = 'v2026-11-29.0948';
+const BUILD = 'v2026-11-29.1115';
 
 const SUPPORT = {
   name: 'Max Dee',
@@ -4524,11 +4524,39 @@ function openOrderModal(order) {
       '</div></form>');
   $('#orderForm').addEventListener('submit', saveOrder);
 
+  /* 下拉列表 = 历史商品 ∪ 目录商品：只用历史商品时，没下过单的商品选不到 */
+  function refreshProductDatalist() {
+    var dl = document.getElementById('dlProducts');
+    if (!dl) return;
+    var seen = {};
+    var names = [];
+    (state.hist.products || []).forEach(function (x) { var n = String(x || '').trim(); if (n && !seen[n.toLowerCase()]) { seen[n.toLowerCase()] = 1; names.push(n); } });
+    (state.products || []).forEach(function (pr) { var n = String(pr.name || '').trim(); if (n && !seen[n.toLowerCase()]) { seen[n.toLowerCase()] = 1; names.push(n); } });
+    dl.innerHTML = names.map(function (n) { return '<option value="' + esc(n) + '"></option>'; }).join('');
+  }
+  refreshProductDatalist();
+
   /* 预加载商品价目：选商品时金额能自动带出（目录价兜底） */
   loadStockMap(true).catch(function () { /* 忽略 */ });
+  /* 目录商品静默加载：下拉列表与自动带价不依赖是否进过商品页 */
+  if (!state.products || !state.products.length) {
+    (async function () {
+      try {
+        let q = sb.from('products').select('id,name,price,stock,unit');
+        if (!isSuper()) q = q.eq('company_id', myCompanyId());
+        const r = await q.order('created_at', { ascending: false });
+        if (!r.error && r.data) {
+          state.products = r.data || [];
+          state.products.forEach(function (pr) { pr.price = round2(pr.price); });
+          refreshProductDatalist();
+        }
+      } catch (e) { /* 忽略 */ }
+    })();
+  }
 
   /* 智能补全：客户名 → 带出电话；客户+商品 → 按【上次单价 × 这次数量】推算金额 */
   loadHistory().then(function () {
+    refreshProductDatalist();
     const cn = $('#orderForm [name=customer_name]');
     const pn = $('#orderForm [name=product_name]');
     const ph = $('#orderForm [name=customer_phone]');
@@ -4554,6 +4582,7 @@ function openOrderModal(order) {
           return;
         }
         am.value = Math.round(rec.unit * qty * 100) / 100;
+        am.dataset.auto = '1';
         return;
       }
       /* 没有上次单价：用商品目录价自动带出（单价 × 数量） */
@@ -4565,12 +4594,16 @@ function openOrderModal(order) {
       }
       if (prod && Number(prod.price) > 0) {
         am.value = Math.round(Number(prod.price) * qty * 100) / 100;
+        am.dataset.auto = '1';
       }
     }
 
+    if (am) am.addEventListener('input', function () { am.dataset.auto = ''; });   /* 手填金额后不再自动覆盖 */
     cn.addEventListener('change', applySuggestion);
-    pn.addEventListener('change', function () { if (am) am.value = ''; applySuggestion(); });
-    if (qt) qt.addEventListener('change', function () { if (am) am.value = ''; applySuggestion(); });
+    pn.addEventListener('change', function () { if (am) { am.value = ''; am.dataset.auto = ''; } applySuggestion(); });
+    pn.addEventListener('input', function () { if (am) { am.value = ''; am.dataset.auto = ''; } applySuggestion(); });
+    if (qt) qt.addEventListener('change', function () { if (am && am.dataset.auto === '1') { am.value = ''; am.dataset.auto = ''; } applySuggestion(); });
+    if (qt) qt.addEventListener('input', function () { if (am && am.dataset.auto === '1') { am.value = ''; am.dataset.auto = ''; } applySuggestion(); });
   });
 
   /* 超级管理员切换公司时，金额后面的货币符号跟着变 */
@@ -4728,7 +4761,7 @@ async function saveOrder(event) {
       }
     }
 
-    closeModal();
+    /* 注意：先不关框——新建单的明细插入（库存触发器扣减）还在后面，关早了用户切到商品页会看到旧库存 */
 
     /* 新建的手动单补一条明细，让库存触发器自动扣减 */
     if (!id) {
@@ -4758,11 +4791,12 @@ async function saveOrder(event) {
     toast(t(id ? '订单已更新' : '订单已创建'), 'ok');
     try {
       await loadStockMap(true);
-      if (state.view === 'products') await loadProducts();
+      await loadProducts();
       if (state.view === 'credit') await loadCredit();
       /* 不管从哪个页面建的单，订单列表都要立即刷新，不用等切页 */
       await loadOrders(id ? state.orders.page : 0);
     } catch (e) { }
+    closeModal();   /* 库存与列表都刷新完再关框，避免关框后立刻切页看到旧库存 */
     refreshDashboard().catch(function () { /* 静默 */ });
   } catch (e) {
     errBox.textContent = errMsg(e);
@@ -4870,7 +4904,7 @@ async function doDeleteOrder(id) {
   try {
     await loadOrders(state.orders.page);
     await loadStockMap(true);
-    if (state.view === 'products') await loadProducts();
+    await loadProducts();
   } catch (e) { /* 刷新失败不影响删除本身 */ }
   refreshDashboard().catch(function () { /* 静默 */ });
   toast(t('订单已删除'), 'ok');
@@ -5919,6 +5953,8 @@ async function loadMenu() {
   if (res.error) throw res.error;
 
   state.products = res.data || [];
+  /* 金额归一化：库里可能存着长浮点（如 39.900001525878906），显示与带价一律用 2 位 */
+  state.products.forEach(function (p) { p.price = round2(p.price); });
   computeStockDays().then(function () { paintStockDays(); });
 
   const cats = {};
@@ -6226,6 +6262,8 @@ async function loadProducts() {
   } finally { setBusy(false); }
   if (res.error) throw res.error;
   state.products = res.data || [];
+  /* 金额归一化：库里可能存着长浮点（如 39.900001525878906），显示与带价一律用 2 位 */
+  state.products.forEach(function (p) { p.price = round2(p.price); });
 
   /* 在途 / 已售：来自 RPC，实时按订单算 */
   state.stockStats = {};
@@ -6458,7 +6496,7 @@ function openProductModal(p) {
         '<label class="field"><span>' + esc(t('新分类（可选）')) + '</span>' +
           '<input class="input" name="category_new" maxlength="30" placeholder="' + esc(t('填了就新建这个分类')) + '"></label>' +
         '<label class="field"><span>' + esc(t('价格')) + ' (' + esc(curSymbol(cur)) + ')<em>*</em></span>' +
-          '<input class="input" name="price" type="number" min="0" step="0.01" required value="' + esc(editing ? p.price : 0) + '"></label>' +
+          '<input class="input" name="price" type="number" min="0" step="0.01" required value="' + esc(editing ? Number(p.price || 0).toFixed(2) : '0.00') + '"></label>' +
         '<label class="field"><span>' + esc(t('单位')) + '</span>' +
           '<input class="input" name="unit" maxlength="10" placeholder="件 / 箱 / kg / 次" value="' + esc(editing ? (p.unit || '') : '') + '"></label>' +
         '<label class="field"><span>' + esc(t('保质期（天）')) + '</span>' +
@@ -6537,7 +6575,7 @@ async function saveProduct(event) {
   errBox.textContent = '';
 
   const name = form.name.value.trim();
-  const price = Number(form.price.value);
+  const price = round2(Number(form.price.value));
   if (!name) { errBox.textContent = t('请填写商品名'); return; }
   if (!isFinite(price) || price < 0) { errBox.textContent = t('价格必须是不小于 0 的数字'); return; }
 
