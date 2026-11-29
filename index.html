@@ -2921,7 +2921,7 @@ const ICONS = {
 /* 版本号：每次改动并部署都改成当前时间（yyyy-MM-dd.HHmm，例 v2026-11-22.1740），
    登录页左下角会显示它（BUILD · xxxKB），用来区分线上新旧版。
    同一分钟内连续部署，就在后面加 -r2 / -r3 … */
-const BUILD = 'v2026-11-29.1135';
+const BUILD = 'v2026-11-29.1918';
 
 const SUPPORT = {
   name: 'Max Dee',
@@ -3816,6 +3816,10 @@ async function enterApp() {
 
     buildShell();
     applyI18n();
+    /* D17: 换号进系统前，先按新账号把仪表盘画一遍空数据再显示外壳——
+       否则屏幕上还是上一个账号留下的仪表盘，要等网络回来才刷新 */
+    state.stats = null; state.userCount = 0; state.inviteCount = 0;
+    if (isSuper()) renderPlatformDashboard(); else renderDashboard([]);
     $('#authScreen').hidden = true;
     $('#blockedScreen').hidden = true;
     $('#appShell').hidden = false;
@@ -8203,8 +8207,17 @@ async function boot() {
   });
 
   try {
-    const res = await sb.auth.getSession();
-    const session = res.data ? res.data.session : null;
+    let session = null;
+    try {
+      const res = await sb.auth.getSession();
+      session = res.data ? res.data.session : null;
+    } catch (e1) {
+      /* D17: 网络闪断时 getSession 可能失败——等 1.5 秒再试一次，
+         别直接把“连接失败 + 登录页”闪出来 */
+      await new Promise(function (r) { setTimeout(r, 1500); });
+      const res2 = await sb.auth.getSession();
+      session = res2.data ? res2.data.session : null;
+    }
     if (session) { state.session = session; await enterApp(); }
     else showAuth();
   } catch (e) {
