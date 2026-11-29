@@ -2037,6 +2037,7 @@ const EN = {
   "订单已取消：商品、数量、金额已锁定。如需修改，请先把状态改回其他状态并保存，再改这三项。": "This order is cancelled: product, quantity and amount are locked. Change the status to another value and save first, then edit these three fields.",
   "订单已更新，但明细没重建，库存可能不准 —— 请到商品页手动调库存": "Order updated, but its line item was not rebuilt — stock may be off. Adjust stock on the Products page.",
   "将删除「{x}」的档案，该账号将无法继续使用，其名下订单也会一并删除。删除档案后，还要去 Supabase → Authentication → Users 里删掉这个邮箱的登录账号，否则该邮箱无法重新注册。此操作不可恢复，建议优先使用「停用」。": "This deletes the profile of “{x}”. The account can no longer be used and its orders will be deleted too. After deleting the profile, also delete this email’s login account in Supabase → Authentication → Users, otherwise the email cannot sign up again. This cannot be undone — disabling the account is recommended instead.",
+  "将删除「{x}」的档案，该账号将无法继续使用，其名下订单也会一并删除。登录账号会一起自动删除，该邮箱之后可以重新注册。此操作不可恢复，建议优先使用「停用」。": "This deletes the profile of “{x}”. The account can no longer be used and its orders will be deleted too. The login account is deleted automatically as well, so this email can sign up again later. This cannot be undone — disabling the account is recommended instead.",
   "还要删登录账号": "Also delete the login account",
   "档案已删除，但登录账号还在 Supabase。请到 Supabase → Authentication → Users 找到并删除这个邮箱，否则该邮箱无法重新注册。": "The profile is deleted, but the login account still exists in Supabase. Go to Supabase → Authentication → Users, find and delete this email, otherwise the email cannot sign up again.",
   "复制邮箱": "Copy email",
@@ -2751,6 +2752,7 @@ const MS = {
   "订单已取消：商品、数量、金额已锁定。如需修改，请先把状态改回其他状态并保存，再改这三项。": "Pesanan ini telah dibatalkan: produk, kuantiti dan jumlah dikunci. Tukar status kepada nilai lain dan simpan dahulu, kemudian ubah tiga ruangan ini.",
   "订单已更新，但明细没重建，库存可能不准 —— 请到商品页手动调库存": "Pesanan dikemas kini, tetapi item pesanan tidak dibina semula — stok mungkin tidak tepat. Laraskan stok di halaman Produk.",
   "将删除「{x}」的档案，该账号将无法继续使用，其名下订单也会一并删除。删除档案后，还要去 Supabase → Authentication → Users 里删掉这个邮箱的登录账号，否则该邮箱无法重新注册。此操作不可恢复，建议优先使用「停用」。": "Ini akan memadam profil “{x}”. Akaun tidak boleh digunakan lagi dan pesanannya turut dipadam. Selepas memadam profil, padam juga akaun log masuk e-mel ini di Supabase → Authentication → Users, jika tidak e-mel ini tidak boleh mendaftar semula. Tindakan ini tidak boleh dibatalkan — sebaiknya gunakan “Nyahaktif”.",
+  "将删除「{x}」的档案，该账号将无法继续使用，其名下订单也会一并删除。登录账号会一起自动删除，该邮箱之后可以重新注册。此操作不可恢复，建议优先使用「停用」。": "Ini akan memadam profil “{x}”. Akaun tidak boleh digunakan lagi dan pesanannya turut dipadam. Akaun log masuk turut dipadam secara automatik, jadi e-mel ini boleh mendaftar semula kemudian. Tindakan ini tidak boleh dibatalkan — sebaiknya gunakan “Nyahaktif”.",
   "还要删登录账号": "Padam juga akaun log masuk",
   "档案已删除，但登录账号还在 Supabase。请到 Supabase → Authentication → Users 找到并删除这个邮箱，否则该邮箱无法重新注册。": "Profil telah dipadam, tetapi akaun log masuk masih ada dalam Supabase. Pergi ke Supabase → Authentication → Users, cari dan padam e-mel ini, jika tidak e-mel ini tidak boleh mendaftar semula.",
   "复制邮箱": "Salin e-mel",
@@ -2921,7 +2923,7 @@ const ICONS = {
 /* 版本号：每次改动并部署都改成当前时间（yyyy-MM-dd.HHmm，例 v2026-11-22.1740），
    登录页左下角会显示它（BUILD · xxxKB），用来区分线上新旧版。
    同一分钟内连续部署，就在后面加 -r2 / -r3 … */
-const BUILD = 'v2026-11-29.1918';
+const BUILD = 'v2026-11-29.1928';
 
 const SUPPORT = {
   name: 'Max Dee',
@@ -5267,7 +5269,7 @@ async function deleteUser(id) {
   if (!u) return;
   const ok = await confirmAction({
     title: t('删除成员'),
-    text: tf('将删除「{x}」的档案，该账号将无法继续使用，其名下订单也会一并删除。删除档案后，还要去 Supabase → Authentication → Users 里删掉这个邮箱的登录账号，否则该邮箱无法重新注册。此操作不可恢复，建议优先使用「停用」。', { x: u.full_name || u.email }),
+    text: tf('将删除「{x}」的档案，该账号将无法继续使用，其名下订单也会一并删除。登录账号会一起自动删除，该邮箱之后可以重新注册。此操作不可恢复，建议优先使用「停用」。', { x: u.full_name || u.email }),
     okText: t('确认删除'),
     danger: true,
     requireText: u.email
@@ -5281,13 +5283,6 @@ async function deleteUser(id) {
   if (res.error) { toast(errMsg(res.error), 'error'); return; }
   toast(t('成员已删除'), 'ok');
   await loadUsers();
-
-  /* profiles 删了，auth.users 里的登录账号还在（删它必须 service_role，不能放前端） */
-  openModal(t('还要删登录账号'),
-    '<p style="margin:0 0 10px">' + esc(t('档案已删除，但登录账号还在 Supabase。请到 Supabase → Authentication → Users 找到并删除这个邮箱，否则该邮箱无法重新注册。')) + '</p>' +
-    '<div class="copy-box"><code id="deletedUserEmail">' + esc(u.email || '') + '</code>' +
-      '<button class="btn sm" type="button" data-act="copy-el" data-target="deletedUserEmail">' + esc(t('复制邮箱')) + '</button></div>' +
-    '<div class="form-actions"><button class="btn primary" type="button" data-close>' + esc(t('完成')) + '</button></div>', 'sm');
 }
 
 async function revokeInvite(id) {
