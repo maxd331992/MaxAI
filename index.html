@@ -817,7 +817,7 @@ tr.credit-detail > td{background:rgba(255,255,255,.025);padding:0 !important}
 .modal-body{flex:1 1 auto;min-height:0;overflow:auto}
 #orderForm .form-actions,#checkoutForm .form-actions{position:sticky;bottom:-19px;margin:12px -19px -19px;padding:12px 19px;
   background:linear-gradient(180deg,rgba(13,18,32,.9),rgba(13,18,32,.99));border-top:1px solid var(--line);z-index:3}
-.table td .cell-main{white-space:nowrap;word-break:keep-all}
+.table td .cell-main{white-space:normal;word-break:break-word;line-height:1.35}
 @media (max-height:500px){
   #onboardCard:not(.ob-open) .onboard-step,#onboardCard:not(.ob-open) .onboard-progress{display:none}
   #toastHost{left:50%;right:auto;transform:translateX(-50%);bottom:8px;max-width:92vw}
@@ -825,6 +825,11 @@ tr.credit-detail > td{background:rgba(255,255,255,.025);padding:0 !important}
 }
 
 /* 移动端输入框 16px：iOS 聚焦不会自动放大（比 @supports 更可靠） */
+@media (min-width:1200px){
+  #ordersTable{min-width:0}
+  .table{min-width:0}
+  .table thead th{white-space:normal}
+}
 @media (max-width:980px){
   input, select, textarea, .input, .select, .textarea{font-size:16px !important}
   input[type="date"], input[type="datetime-local"]{min-height:40px}
@@ -1699,7 +1704,7 @@ const EN = {
   "全平台订单": "All orders",
   "订单总数": "Total orders",
   "本月订单": "This month",
-  "本月金额": "Revenue (¥)",
+  "本月金额": "Revenue (S$)",
   "本月新增": "New this month",
   "需要跟进": "Needs follow-up",
   "本月成交": "Revenue this month",
@@ -2068,6 +2073,7 @@ const EN = {
   "顾客只能看菜单、下自己的单、看自己的订单和欠款；公司员工能看本公司全部订单、代客户下单、查看客户欠款，并按勾选获得改状态/收款权限；公司管理员能管理全公司订单、商品和用户。": "Customers can browse the menu, place their own orders and see their own orders and balances; employees can view all company orders, place orders for customers and see customer balances, with status/payment rights as ticked; company admins manage all company orders, products and users.",
   "<b>公司员工</b>：看本公司全部订单、代客户下单、看客户欠款；改状态/收款按邀请时勾选的权限。": "<b>Employee</b>: views all company orders, places orders for customers, sees customer balances; status/payment rights follow what was ticked when inviting.",
   "展开": "Expand",
+  "没有邀请码不能注册，请向公司管理员索取邀请码": "An invite code is required — ask your company admin for one",
 };
 
 /* 马来文（Bahasa Melayu）：覆盖登录、导航、订单、赊账、支持等主要界面；
@@ -2775,6 +2781,7 @@ const MS = {
   "顾客只能看菜单、下自己的单、看自己的订单和欠款；公司员工能看本公司全部订单、代客户下单、查看客户欠款，并按勾选获得改状态/收款权限；公司管理员能管理全公司订单、商品和用户。": "Pelanggan hanya boleh melihat menu, membuat pesanan sendiri serta melihat pesanan dan baki sendiri; pekerja boleh melihat semua pesanan syarikat, membuat pesanan untuk pelanggan dan melihat baki pelanggan, dengan hak status/bayaran mengikut pilihan; pentadbir syarikat boleh mengurus semua pesanan, produk dan pengguna syarikat.",
   "<b>公司员工</b>：看本公司全部订单、代客户下单、看客户欠款；改状态/收款按邀请时勾选的权限。": "<b>Pekerja</b>: melihat semua pesanan syarikat, membuat pesanan untuk pelanggan, melihat baki pelanggan; hak status/bayaran mengikut pilihan semasa menjemput.",
   "展开": "Kembangkan",
+  "没有邀请码不能注册，请向公司管理员索取邀请码": "Kod jemputan diperlukan — minta daripada pentadbir syarikat anda",
 };
 /* 三种语言：中文 / English / Bahasa Melayu（BM 没翻译到的词回落到英文） */
 const DICTS = { en: EN, ms: MS };
@@ -2893,7 +2900,7 @@ const ICONS = {
 /* 版本号：每次改动并部署都改成当前时间（yyyy-MM-dd.HHmm，例 v2026-11-22.1740），
    登录页左下角会显示它（BUILD · xxxKB），用来区分线上新旧版。
    同一分钟内连续部署，就在后面加 -r2 / -r3 … */
-const BUILD = 'v2026-11-25.2010';
+const BUILD = 'v2026-11-28.2315';
 
 const SUPPORT = {
   name: 'Max Dee',
@@ -3669,20 +3676,25 @@ async function doRegister(event) {
   btn.disabled = true;
   btn.textContent = t('处理中…');
   try {
-    /* 邀请码改成可选：填了就校验，没填也能注册（没邀请就是无公司的顾客） */
+    /* ① 先探测库里有没有用户：空库时第一个人自动建公司 */
+    let isFirstUser = false;
+    try {
+      const probe = await sb.rpc('first_admin_available');
+      isFirstUser = !!(probe && probe.data === true);
+    } catch (e) { /* 探测失败按"非首个"处理，宁严不松 */ }
+
+    /* ② 不是第一个用户又没填邀请码 → 直接报错，绝不创建 auth 账号 */
+    if (!isFirstUser && !code) {
+      throw new Error(t('没有邀请码不能注册，请向公司管理员索取邀请码'));
+    }
+
+    /* ③ 填了邀请码就先验证，无效也不创建账号 */
     if (code) {
       const chk = await sb.rpc('check_invite_code', { p_code: code });
       if (chk.error) throw chk.error;
       const inv = chk.data || { ok: false };
       if (!inv.ok) throw new Error(t('邀请码无效或已被使用'));
     }
-
-    /* 先确认库里是否还没有用户：空库时这个账号会自动建公司并成为 company_admin（不是平台超管） */
-    let isFirstUser = false;
-    try {
-      const probe = await sb.rpc('first_admin_available');
-      isFirstUser = !!(probe && probe.data === true);
-    } catch (e) { /* 探测失败不影响注册 */ }
 
     const signOpts = { data: { full_name: name, invite_code: code || '', company_name: companyName } };
     /* 确认邮件点回来时回到当前页面，而不是 Supabase 默认的 localhost */
@@ -4453,7 +4465,7 @@ function openOrderModal(order) {
         '<label class="field"><span>' + esc(t('金额')) + '<em>*</em> <b class="cur-tag" id="amtCur">' +
           esc(curSymbol(editing ? companyCurrency(order.company_id) : (isSuper() ? (state.companies[0] && state.companies[0].currency) : (state.company && state.company.currency)) || 'SGD')) +
           '</b></span>' +
-          '<input class="input" name="amount" type="number" min="0" step="0.01" required value="' + esc(order ? order.amount : 0) + '"' + lockAttr + '></label>' +
+          '<input class="input" name="amount" type="number" min="0" step="0.01" required value="' + esc(order ? Number(order.amount || 0).toFixed(2) : '0.00') + '"' + lockAttr + '></label>' +
         (cancelledLock ? '<p class="hint span-2" style="margin:-2px 0 4px">' + esc(t('订单已取消：商品、数量、金额已锁定。如需修改，请先把状态改回其他状态并保存，再改这三项。')) + '</p>' : '') +
         '<label class="field"><span>' + esc(t('状态')) + '</span>' +
           '<select class="select" name="status">' + statusOptions(order ? order.status : 'pending') + '</select></label>' +
@@ -4555,7 +4567,7 @@ async function saveOrder(event) {
   const customerName = form.customer_name.value.trim();
   const productName = form.product_name.value.trim();
   const quantity = Number(form.quantity.value);
-  const amount = Number(form.amount.value);
+  const amount = Math.round((Number(form.amount.value) || 0) * 100) / 100;
 
   if (!customerName) { errBox.textContent = t('请填写客户姓名'); return; }
   if (!productName) { errBox.textContent = t('请填写商品名称'); return; }
@@ -4692,6 +4704,11 @@ async function saveOrder(event) {
     }
 
     toast(t(id ? '订单已更新' : '订单已创建'), 'ok');
+    try {
+      await loadStockMap(true);
+      if (state.view === 'products') await loadProducts();
+      if (state.view === 'credit') await loadCredit();
+    } catch (e) { }
     if (state.view === 'orders') await loadOrders(id ? state.orders.page : 0);
     refreshDashboard().catch(function () { /* 静默 */ });
   } catch (e) {
@@ -5667,6 +5684,7 @@ async function loadCredit() {
       .select('*')
       .eq('company_id', myCompanyId())
       .neq('payment_status', 'paid')
+      .neq('status', 'cancelled')
       .order('ordered_at', { ascending: true })
       .limit(2000);
   } finally { setBusy(false); }
@@ -7493,7 +7511,7 @@ async function allocateBatches(itemId, productId, qty) {
     left -= take;
   }
 
-  if (left > 0) {
+  if (left > 0 && list.length > 0) {
     toast(tf('批次数量不够，还有 {n} 没有挂批次（可手动补）', { n: left }), 'warn');
   } else if (parts > 1) {
     toast(tf('已按到期日拆成 {n} 条明细（先进先出）', { n: parts }), 'info');
