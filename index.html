@@ -1418,6 +1418,7 @@ const EN = {
   "已下架": "Hidden",
   "无图": "No img",
   "新增商品": "New product",
+  "编辑商品": "Edit product",
   "商品列表": "Products",
   "商品管理": "Products",
   "商品菜单": "Menu",
@@ -2131,6 +2132,7 @@ const MS = {
   "已下架": "Tersembunyi",
   "无图": "Tiada",
   "新增商品": "Produk baharu",
+  "编辑商品": "Sunting produk",
   "商品列表": "Senarai produk",
   "商品管理": "Produk",
   "商品菜单": "Menu",
@@ -2919,7 +2921,7 @@ const ICONS = {
 /* 版本号：每次改动并部署都改成当前时间（yyyy-MM-dd.HHmm，例 v2026-11-22.1740），
    登录页左下角会显示它（BUILD · xxxKB），用来区分线上新旧版。
    同一分钟内连续部署，就在后面加 -r2 / -r3 … */
-const BUILD = 'v2026-11-29.1115';
+const BUILD = 'v2026-11-29.1135';
 
 const SUPPORT = {
   name: 'Max Dee',
@@ -4581,7 +4583,7 @@ function openOrderModal(order) {
           }), 'info');
           return;
         }
-        am.value = Math.round(rec.unit * qty * 100) / 100;
+        am.value = (Math.round(rec.unit * qty * 100) / 100).toFixed(2);
         am.dataset.auto = '1';
         return;
       }
@@ -4593,7 +4595,7 @@ function openOrderModal(order) {
         })[0] || null;
       }
       if (prod && Number(prod.price) > 0) {
-        am.value = Math.round(Number(prod.price) * qty * 100) / 100;
+        am.value = (Math.round(Number(prod.price) * qty * 100) / 100).toFixed(2);
         am.dataset.auto = '1';
       }
     }
