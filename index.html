@@ -1075,7 +1075,7 @@ tr.credit-detail > td{background:rgba(255,255,255,.025);padding:0 !important}
       <!-- ---------- 仪表盘 ---------- -->
       <section class="view active" id="view-dashboard">
         <div class="card" id="onboardCard" hidden><div class="card-head" style="border-bottom:0;padding-bottom:0"><h3>三步开始用</h3><div class="head-actions"><span class="badge blue">0 / 3</span><button class="btn ghost sm" type="button" data-act="onboard-close">不再提示</button></div></div><div class="onboard"><div class="onboard-sub">跟着走完这三步，你的团队就能正常接单了</div><div class="onboard-progress"><i style="width:0%"></i></div><div class="onboard-step now"><div class="n">1</div><div class="t"><div class="st">邀请第一位用户</div><div class="sd">用户管理 → 邀请用户，发二维码或邀请码给他</div></div><button class="btn sm go" type="button" data-act="onboard-go" data-go="users" data-sub="invite">去完成</button></div><div class="onboard-step "><div class="n">2</div><div class="t"><div class="st">下第一笔订单</div><div class="sd">订单管理 → 新建订单，金额会自动带公司货币</div></div><button class="btn sm go" type="button" data-act="onboard-go" data-go="orders" data-sub="new-order">去完成</button></div><div class="onboard-step "><div class="n">3</div><div class="t"><div class="st">把订单标记为已发货</div><div class="sd">熟悉一下状态流转：待处理 → 已确认 → 已发货</div></div><button class="btn sm go" type="button" data-act="onboard-go" data-go="orders">去完成</button></div></div></div>
-        <div class="hello" id="helloCard"><div class="hello-main"><div class="hello-kicker">凌晨好，</div><div class="hello-sub">公司管理员 ·  · 11月22日星期日</div></div><div class="hello-actions"><button class="btn light" type="button" data-act="new-order">+ 新建订单</button><button class="btn light" type="button" data-act="invite">+ 邀请用户</button></div></div>
+        <div class="hello" id="helloCard"><div class="hello-main"><div class="hello-kicker">你好，</div><div class="hello-sub">加载中…</div></div><div class="hello-actions"><button class="btn light" type="button" data-act="new-order">+ 新建订单</button><button class="btn light" type="button" data-act="invite">+ 邀请用户</button></div></div>
         <div class="stat-grid" id="statGrid"><div class="stat "><div class="stat-label">订单总数</div><div class="stat-value">0</div><div class="stat-foot">累计 S$0</div></div><div class="stat info"><div class="stat-label">本月订单</div><div class="stat-value">0</div><div class="stat-foot">本月新增</div></div><div class="stat warn"><div class="stat-label">待处理</div><div class="stat-value">0</div><div class="stat-foot">需要跟进</div></div><div class="stat ok"><div class="stat-label">本月金额</div><div class="stat-value">S$0.00</div><div class="stat-foot">本月成交</div></div></div>
         <div class="grid-2" id="gridOrderCharts">
           <div class="card">
@@ -1678,6 +1678,7 @@ const EN = {
   "默认货币": "Default currency",
   "共 {n} 条": "{n} total",
   "共 {n} 人": "{n} members",
+  "共 1 人": "1 member",
   "共 {n} 家": "{n} companies",
   "共 {n} 单": "{n} orders",
   "{n} 单": "{n} orders",
@@ -1701,6 +1702,10 @@ const EN = {
   "晚上好": "Good evening",
   "全平台数据": "All companies",
   "{n} 家公司 · {m} 位用户": "{n} companies · {m} users",
+  "1 家公司": "1 company",
+  "{n} 家公司": "{n} companies",
+  "1 位用户": "1 user",
+  "{m} 位用户": "{m} users",
   "全平台订单": "All orders",
   "订单总数": "Total orders",
   "本月订单": "This month",
@@ -2394,6 +2399,7 @@ const MS = {
   "编辑订单": "Sunting pesanan",
   "编辑公司": "Sunting syarikat",
   "共 {n} 人": "{n} ahli",
+  "共 1 人": "1 ahli",
   "共 {n} 家": "{n} syarikat",
   "共 {n} 单": "{n} pesanan",
   "{n} 单": "{n} pesanan",
@@ -2414,6 +2420,10 @@ const MS = {
   "全平台订单": "Pesanan platform",
   "累计 {v}": "Jumlah {v}",
   "{n} 家公司 · {m} 位用户": "{n} syarikat · {m} pengguna",
+  "1 家公司": "1 syarikat",
+  "{n} 家公司": "{n} syarikat",
+  "1 位用户": "1 pengguna",
+  "{m} 位用户": "{m} pengguna",
   "确定要退出当前账号吗？": "Log keluar sekarang?",
   "删除订单": "Padam pesanan",
   "确定删除订单「{x}」吗？删除后无法恢复。": "Padam pesanan \"{x}\"? Tindakan ini kekal.",
@@ -2828,6 +2838,14 @@ function setLang(next) {
   try { renderBuild(); } catch (e) { /* 忽略 */ }
   if (!$('#appShell').hidden && state.me) {
     buildShell();
+    /* 先用已加载的数据把当前页同步翻成新语言（不等网络），再让 switchView 重拉最新数据；
+       否则切语言后导航先变了，表格还要等一轮请求才变，看起来像没翻完 */
+    try {
+      if (state.view === 'orders' && (state.orders.rows.length || state.orders.count)) renderOrders();
+      else if (state.view === 'products' && state.products && state.products.length) renderProducts();
+      else if (state.view === 'users' && state.users.length) renderUsers();
+      else if (state.view === 'credit' && state.creditRows && state.creditRows.length) renderCredit();
+    } catch (e) { /* 同步重渲染失败就等 switchView 重拉 */ }
     switchView(state.view);
   } else if (!$('#authScreen').hidden) {
     if (isConfigured) showAuth();
@@ -2852,8 +2870,9 @@ const PAYMENT = {
   paid:    { label: '已付', cls: 'ok' }
 };
 
-/* 这一单还欠多少：金额 - 已付，已付清就是 0 */
+/* 这一单还欠多少：金额 - 已付，已付清就是 0；已取消的单不欠款 */
 function orderOwed(o) {
+  if (o && o.status === 'cancelled') return 0;
   const amount = Number(o.amount) || 0;
   const paid = Number(o.paid_amount) || 0;
   return Math.max(0, Math.round((amount - paid) * 100) / 100);
@@ -2900,7 +2919,7 @@ const ICONS = {
 /* 版本号：每次改动并部署都改成当前时间（yyyy-MM-dd.HHmm，例 v2026-11-22.1740），
    登录页左下角会显示它（BUILD · xxxKB），用来区分线上新旧版。
    同一分钟内连续部署，就在后面加 -r2 / -r3 … */
-const BUILD = 'v2026-11-28.2315';
+const BUILD = 'v2026-11-29.0948';
 
 const SUPPORT = {
   name: 'Max Dee',
@@ -2978,6 +2997,13 @@ function moneyShort(v, cur) {
 
 function num(v) {
   return (Number(v) || 0).toLocaleString(locale(), { maximumFractionDigits: 2 });
+}
+
+/* 金额统一四舍五入到分：所有金额进库 / 进表单之前都走这里，
+   浮点尾巴（如 39.900001525878906）到这里就被掐掉，不会再进数据库 */
+function round2(n) {
+  const v = Number(n) || 0;
+  return Math.round(v * 100) / 100;
 }
 
 function fmtDate(v, withTime) {
@@ -3740,12 +3766,13 @@ async function doLogout() {
   if (!ok) return;
   try { localStorage.removeItem(CART_KEY); state.cart = {}; } catch (e) { /* 忽略 */ }
   stopOrderAlerts();
-  try { await sb.auth.signOut(); } catch (e) { /* 忽略 */ }
   state.session = null; state.me = null; state.company = null;
   state.orders = { rows: [], page: 0, size: 10, count: 0 };
   state.stats = null; state.users = []; state.invites = [];
   closeModal();
   showAuth();
+  /* 先切回登录页，再在后台登出（不等网络），退出不再卡 1–3 秒 */
+  try { sb.auth.signOut().catch(function () { /* 忽略 */ }); } catch (e) { /* 忽略 */ }
 }
 
 async function fetchMe() {
@@ -4197,7 +4224,9 @@ function renderDashboard(recent) {
   const h = new Date().getHours();
   const greet = h < 6 ? '凌晨好' : h < 12 ? '上午好' : h < 14 ? '中午好' : h < 18 ? '下午好' : '晚上好';
   const scope = isSuper() ? t('全平台数据') : (state.company ? state.company.name : t('未分配公司'));
-  const extra = isSuper() ? ' · ' + tf('{n} 家公司 · {m} 位用户', { n: state.companies.length, m: state.userCount }) : '';
+  const extra = isSuper() ? ' · ' +
+    (state.companies.length === 1 ? t('1 家公司') : tf('{n} 家公司', { n: state.companies.length })) + ' · ' +
+    (state.userCount === 1 ? t('1 位用户') : tf('{m} 位用户', { m: state.userCount })) : '';
 
   $('#helloCard').innerHTML =
     '<div class="hello-main">' +
@@ -4269,11 +4298,13 @@ function renderDashboard(recent) {
   }).join('') + '</div>';
   }
 
-  const total = Number(agg.total) || 0;
+  /* 分布按五种状态的合计算占比（订单总数不含已取消，不能当分母） */
+  const bdTotal = ['pending', 'confirmed', 'shipped', 'completed', 'cancelled']
+    .reduce(function (s, k) { return s + (Number(agg[k]) || 0); }, 0);
   $('#statusBars').innerHTML = Object.keys(STATUS).map(function (key) {
     const s = STATUS[key];
     const n = Number(agg[key]) || 0;
-    const pct = total > 0 ? (n / total * 100) : 0;
+    const pct = bdTotal > 0 ? (n / bdTotal * 100) : 0;
     return '<div class="sbar">' +
       '<div class="sbar-top"><span>' + esc(t(s.label)) + '</span><b>' + num(n) + '</b></div>' +
       '<div class="sbar-track"><div class="sbar-fill ' + s.cls + '" style="width:' + pct.toFixed(1) + '%"></div></div></div>';
@@ -4329,7 +4360,12 @@ async function loadOrders(page) {
   try { res = await query; } finally { setBusy(false); }
   if (res.error) throw res.error;
 
-  st.rows = res.data || [];
+  /* 读到的金额先归一化到分：库里万一存着浮点尾巴，这里掐掉，下次保存还会写回干净值 */
+  st.rows = (res.data || []).map(function (o) {
+    o.amount = round2(o.amount);
+    o.paid_amount = round2(o.paid_amount);
+    return o;
+  });
   st.count = res.count || 0;
   if (!st.rows.length && st.page > 0) return loadOrders(st.page - 1);
   renderOrders();
@@ -4444,7 +4480,7 @@ function openOrderModal(order) {
 
   const orderMeta = order
     ? ' data-status="' + esc(order.status) + '" data-orig-qty="' + esc(order.quantity) +
-      '" data-orig-amount="' + esc(order.amount) + '" data-orig-product="' + esc(order.product_name) + '"'
+      '" data-orig-amount="' + esc(round2(order.amount)) + '" data-orig-product="' + esc(order.product_name) + '"'
     : '';
   const cancelledLock = editing && order.status === 'cancelled';
   const lockAttr = cancelledLock ? ' disabled' : '';
@@ -4472,7 +4508,7 @@ function openOrderModal(order) {
         '<label class="field"><span>' + esc(t('付款状态')) + '</span>' +
           '<select class="select" name="payment_status" id="payStatus">' + payOptions(order ? order.payment_status : 'unpaid') + '</select></label>' +
         '<label class="field"><span>' + esc(t('已付金额')) + '</span>' +
-          '<input class="input" name="paid_amount" type="number" min="0" step="0.01" value="' + esc(order && order.paid_amount ? order.paid_amount : 0) + '"></label>' +
+          '<input class="input" name="paid_amount" type="number" min="0" step="0.01" value="' + esc(order && order.paid_amount ? Number(order.paid_amount).toFixed(2) : '0.00') + '"></label>' +
         '<label class="field"><span>' + esc(t('付款截止')) + '</span>' +
           '<input class="input" name="due_at" type="date" value="' + esc(order && order.due_at ? String(order.due_at).slice(0, 10) : '') + '"></label>' +
         '<label class="field"><span>' + esc(t('下单时间')) + '<em>*</em></span>' +
@@ -4488,6 +4524,9 @@ function openOrderModal(order) {
       '</div></form>');
   $('#orderForm').addEventListener('submit', saveOrder);
 
+  /* 预加载商品价目：选商品时金额能自动带出（目录价兜底） */
+  loadStockMap(true).catch(function () { /* 忽略 */ });
+
   /* 智能补全：客户名 → 带出电话；客户+商品 → 按【上次单价 × 这次数量】推算金额 */
   loadHistory().then(function () {
     const cn = $('#orderForm [name=customer_name]');
@@ -4500,20 +4539,33 @@ function openOrderModal(order) {
     function applySuggestion() {
       const c = findCustomer(cn.value);
       if (c && c.phone && ph && !ph.value) ph.value = c.phone;
-      const key = String(cn.value || '').trim().toLowerCase() + '|' + String(pn.value || '').trim().toLowerCase();
-      const rec = (state.hist.lastPrice || {})[key];
-      if (!rec || !am) return;
+      if (!am) return;
       if (Number(am.value) && Number(am.value) > 0) return;      // 手填了就不覆盖
       const qty = Number(qt && qt.value) || 1;
-      try { document.querySelectorAll('#toastHost > *').forEach(function (n) { n.remove(); }); } catch (e) { }
-      if (Math.abs(qty - rec.qty) > 1e-6) {
-        /* 数量不一样：不自动填，只提示单价，避免把钱填错 */
-        toast(tf('上次单价 {u}；这次数量 {q} 与上次 {p} 不同，金额请自己确认', {
-          u: money(rec.unit, companyCurrency(myCompanyId())), q: qty, p: rec.qty
-        }), 'info');
+      const key = String(cn.value || '').trim().toLowerCase() + '|' + String(pn.value || '').trim().toLowerCase();
+      const rec = (state.hist.lastPrice || {})[key];
+      if (rec) {
+        try { document.querySelectorAll('#toastHost > *').forEach(function (n) { n.remove(); }); } catch (e) { }
+        if (Math.abs(qty - rec.qty) > 1e-6) {
+          /* 数量不一样：不自动填，只提示单价，避免把钱填错 */
+          toast(tf('上次单价 {u}；这次数量 {q} 与上次 {p} 不同，金额请自己确认', {
+            u: money(rec.unit, companyCurrency(myCompanyId())), q: qty, p: rec.qty
+          }), 'info');
+          return;
+        }
+        am.value = Math.round(rec.unit * qty * 100) / 100;
         return;
       }
-      am.value = Math.round(rec.unit * qty * 100) / 100;
+      /* 没有上次单价：用商品目录价自动带出（单价 × 数量） */
+      let prod = findProductByName(pn.value);
+      if (!prod || !(Number(prod.price) > 0)) {
+        prod = (state.products || []).filter(function (p) {
+          return String(p.name || '').trim().toLowerCase() === String(pn.value || '').trim().toLowerCase();
+        })[0] || null;
+      }
+      if (prod && Number(prod.price) > 0) {
+        am.value = Math.round(Number(prod.price) * qty * 100) / 100;
+      }
     }
 
     cn.addEventListener('change', applySuggestion);
@@ -4544,9 +4596,9 @@ async function rebuildOrderItems(orderId, payload) {
     order_id: orderId,
     product_id: prod.id,
     product_name: payload.product_name,
-    price: Math.round((amount / (q || 1)) * 100) / 100,
+    price: round2(amount / (q || 1)),
     quantity: q,
-    amount: amount
+    amount: round2(amount)
   }).select();
   if (itRes.error) throw itRes.error;
   const itRow = (itRes.data && itRes.data[0]) || null;
@@ -4638,7 +4690,7 @@ async function saveOrder(event) {
   if (wasCancelled) {
     saveProductName = form.dataset.origProduct || productName;
     saveQuantity = Number(form.dataset.origQty);
-    saveAmount = Number(form.dataset.origAmount);
+    saveAmount = round2(form.dataset.origAmount);
   }
 
   const payload = {
@@ -4689,9 +4741,9 @@ async function saveOrder(event) {
             order_id: row.id,
             product_id: prod.id,
             product_name: payload.product_name,
-            price: Math.round((Number(payload.amount) || 0) / (q || 1) * 100) / 100,
+            price: round2((Number(payload.amount) || 0) / (q || 1)),
             quantity: q,
-            amount: Number(payload.amount) || 0
+            amount: round2(payload.amount)
           }).select();
           const itRow = (itRes.data && itRes.data[0]) || null;
           if (itRow && itRow.id) await allocateBatches(itRow.id, prod.id, q);
@@ -4708,8 +4760,9 @@ async function saveOrder(event) {
       await loadStockMap(true);
       if (state.view === 'products') await loadProducts();
       if (state.view === 'credit') await loadCredit();
+      /* 不管从哪个页面建的单，订单列表都要立即刷新，不用等切页 */
+      await loadOrders(id ? state.orders.page : 0);
     } catch (e) { }
-    if (state.view === 'orders') await loadOrders(id ? state.orders.page : 0);
     refreshDashboard().catch(function () { /* 静默 */ });
   } catch (e) {
     errBox.textContent = errMsg(e);
@@ -4763,7 +4816,7 @@ function openEmployeePayment(id) {
     '<form id="empPayForm" novalidate>' +
       '<div class="field"><span>' + esc(t('付款状态')) + '</span><select class="select" name="payment_status">' + payOptions(o.payment_status) + '</select></div>' +
       '<div class="field" style="margin-top:10px"><span>' + esc(t('已付金额')) + ' (' + esc(curSymbol(cur)) + ')</span>' +
-        '<input class="input" name="paid_amount" type="number" min="0" step="0.01" value="' + esc(Number(o.paid_amount) || 0) + '"></div>' +
+        '<input class="input" name="paid_amount" type="number" min="0" step="0.01" value="' + esc((Number(o.paid_amount) || 0).toFixed(2)) + '"></div>' +
       '<p class="hint">' + esc(t('订单金额')) + '：' + money(o.amount, cur) + '</p>' +
       '<div class="form-error"></div>' +
       '<div class="form-actions">' +
@@ -4813,9 +4866,14 @@ async function doDeleteOrder(id) {
   try { res = await sb.from('orders').delete().eq('id', id); }
   finally { setBusy(false); }
   if (res.error) { toast(errMsg(res.error), 'error'); return; }
-  toast(t('订单已删除'), 'ok');
-  await loadOrders(state.orders.page);
+  /* 先刷新列表和库存，再弹提示：行消失和提示同时发生；删单后商品页库存也不用手动刷新 */
+  try {
+    await loadOrders(state.orders.page);
+    await loadStockMap(true);
+    if (state.view === 'products') await loadProducts();
+  } catch (e) { /* 刷新失败不影响删除本身 */ }
   refreshDashboard().catch(function () { /* 静默 */ });
+  toast(t('订单已删除'), 'ok');
 }
 
 function resetFilters() {
@@ -4866,7 +4924,7 @@ function renderUsers() {
            String(u.email || '').toLowerCase().indexOf(kw) !== -1;
   });
 
-  $('#usersCount').textContent = tf('共 {n} 人', { n: list.length });
+  $('#usersCount').textContent = list.length === 1 ? t('共 1 人') : tf('共 {n} 人', { n: list.length });
 
   if (!list.length) {
     $('#usersTable').innerHTML = '<tbody><tr><td><div class="empty"><b>' + esc(t('暂无成员')) + '</b>' +
@@ -6081,12 +6139,12 @@ async function submitCheckout(event) {
     return {
       product_id: id,
       product_name: p ? productName(p) : '',
-      price: p ? Number(p.price) : 0,
+      price: p ? round2(p.price) : 0,
       quantity: qty,
       amount: Math.round((p ? Number(p.price) : 0) * qty * 100) / 100
     };
   });
-  const total = items.reduce(function (s, it) { return s + it.amount; }, 0);
+  const total = round2(items.reduce(function (s, it) { return s + it.amount; }, 0));
   const qtyTotal = items.reduce(function (s, it) { return s + it.quantity; }, 0);
   const summary = items.length === 1
     ? items[0].product_name
@@ -7066,7 +7124,7 @@ async function loadHistory(force) {
         if (!cn) return;
         /* 记录「最近一次的单价和数量」，用于按单价×数量推算这次金额 */
         const key = cn + '|' + pn.toLowerCase();
-        lastPrice[key] = { unit: Number(it.price) || 0, qty: Number(it.quantity) || 1 };
+        lastPrice[key] = { unit: round2(it.price), qty: Number(it.quantity) || 1 };
       });
     }
   } catch (e) { /* 没有 order_items 权限也不影响录单 */ }
