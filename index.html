@@ -364,6 +364,7 @@ code,pre,.mono{font-family:var(--mono);font-variant-ligatures:none}
 }
 .lang-switch button:hover{color:var(--ink)}
 .lang-switch button.on{background:rgba(34,211,238,.16);color:#7ce9ff;box-shadow:inset 0 0 0 1px rgba(34,211,238,.3)}
+.side-foot .lang-switch button{flex:1}
 
 .content{padding:22px;width:100%;max-width:1400px;margin:0 auto;flex:1}
 .view{display:none;animation:fade .2s ease}
@@ -397,6 +398,7 @@ code,pre,.mono{font-family:var(--mono);font-variant-ligatures:none}
 
 .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:660px}
+.table:has(.empty),#ordersTable:has(.empty){min-width:0}
 #ordersTable{min-width:910px}
 .table th{
   text-align:left;font-weight:700;color:#6f7c9c;font-size:10.5px;letter-spacing:.1em;
@@ -808,8 +810,6 @@ tr.credit-detail > td{background:rgba(255,255,255,.025);padding:0 !important}
   #creditStats{grid-template-columns:1fr !important}
   #creditStats .stat-value{font-size:18px}
   .table-wrap{position:relative}
-  .table-wrap::after{content:'';position:absolute;top:0;right:0;bottom:0;width:24px;pointer-events:none;
-    background:linear-gradient(90deg,rgba(8,11,20,0),rgba(8,11,20,.85))}
   #onboardCard:not(.ob-open) .onboard-step,#onboardCard:not(.ob-open) .onboard-progress{display:none}
 }
 /* ---- 手机第 2 轮 ---- */
@@ -2923,7 +2923,7 @@ const ICONS = {
 /* 版本号：每次改动并部署都改成当前时间（yyyy-MM-dd.HHmm，例 v2026-11-22.1740），
    登录页左下角会显示它（BUILD · xxxKB），用来区分线上新旧版。
    同一分钟内连续部署，就在后面加 -r2 / -r3 … */
-const BUILD = 'v2026-11-29.1928';
+const BUILD = 'v2026-11-30.1315';
 
 const SUPPORT = {
   name: 'Max Dee',
