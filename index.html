@@ -2845,10 +2845,11 @@ function setLang(next) {
     /* 先用已加载的数据把当前页同步翻成新语言（不等网络），再让 switchView 重拉最新数据；
        否则切语言后导航先变了，表格还要等一轮请求才变，看起来像没翻完 */
     try {
-      if (state.view === 'orders' && (state.orders.rows.length || state.orders.count)) renderOrders();
-      else if (state.view === 'products' && state.products && state.products.length) renderProducts();
-      else if (state.view === 'users' && state.users.length) renderUsers();
-      else if (state.view === 'credit' && state.creditRows && state.creditRows.length) renderCredit();
+      if (state.view === 'orders') renderOrders();
+      else if (state.view === 'products') renderProducts();
+      else if (state.view === 'users') renderUsers();
+      else if (state.view === 'companies') renderCompanies();
+      else if (state.view === 'credit' && state.creditRows) renderCredit();
     } catch (e) { /* 同步重渲染失败就等 switchView 重拉 */ }
     switchView(state.view);
   } else if (!$('#authScreen').hidden) {
@@ -2923,7 +2924,7 @@ const ICONS = {
 /* 版本号：每次改动并部署都改成当前时间（yyyy-MM-dd.HHmm，例 v2026-11-22.1740），
    登录页左下角会显示它（BUILD · xxxKB），用来区分线上新旧版。
    同一分钟内连续部署，就在后面加 -r2 / -r3 … */
-const BUILD = 'v2026-11-30.1315';
+const BUILD = 'v2026-11-30.1335';
 
 const SUPPORT = {
   name: 'Max Dee',
