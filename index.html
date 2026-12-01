@@ -137,6 +137,24 @@ code,pre,.mono{font-family:var(--mono);font-variant-ligatures:none}
 .field > span .cur-tag{color:#7ce9ff;font-weight:800;letter-spacing:.02em;margin-left:4px}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
 .form-grid .span-2{grid-column:1 / -1}
+/* 手动下单：多商品明细行（商品 + 数量 + 金额，可增删） */
+.oi-list{display:flex;flex-direction:column;gap:10px}
+.oi-row{display:grid;grid-template-columns:minmax(0,1fr) 82px 110px 36px;gap:8px;align-items:end}
+.oi-row .field{margin:0;min-width:0}
+.oi-row .oi-del{height:40px;padding:0 10px;flex:none}
+.oi-total{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line-2);padding-top:10px;margin-top:12px;font-weight:700}
+/* 商品点选：输入框 + “选”按钮；列表用确认弹窗装，不顶掉订单表单 */
+.oi-pick{display:flex;gap:6px;align-items:center}
+.oi-pick .input{flex:1;min-width:0}
+.oi-pick .btn{flex:none}
+.pick-list{display:grid;gap:8px}
+.pick-item{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left}
+.pick-item .muted{white-space:nowrap}
+@media (max-width:620px){
+  /* 手机：商品名独占一行（名字够长不被截断），第二行是数量 + 金额 + 删除 */
+  .oi-row{grid-template-columns:76px minmax(0,1fr) 36px}
+  .oi-row .oi-prod{grid-column:1 / -1}
+}
 .form-error{color:#ffa5b3;font-size:12.5px;font-weight:600;margin-top:10px}
 .form-error:empty{display:none}
 .form-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
@@ -1414,6 +1432,10 @@ const EN = {
   "价格": "Price",
   "单位": "Unit",
   "库存": "Stock",
+  "选": "Pick",
+  "选择商品": "Choose product",
+  "关闭": "Close",
+  "加载中…": "Loading…",
   "已上架": "Active",
   "已下架": "Hidden",
   "无图": "No img",
@@ -1633,6 +1655,9 @@ const EN = {
   "客户姓名": "Customer",
   "联系方式": "Contact",
   "商品名称": "Product",
+  "添加商品": "Add product",
+  "至少填一个商品": "Add at least one product",
+  "明细没读到，保存时旧明细不会动": "Could not load the items — saving will not change the existing items",
   "数量": "Qty",
   "金额": "Amount",
   "状态": "Status",
@@ -2129,6 +2154,10 @@ const MS = {
   "价格": "Harga",
   "单位": "Unit",
   "库存": "Stok",
+  "选": "Pilih",
+  "选择商品": "Pilih produk",
+  "关闭": "Tutup",
+  "加载中…": "Memuatkan…",
   "已上架": "Aktif",
   "已下架": "Tersembunyi",
   "无图": "Tiada",
@@ -2250,6 +2279,9 @@ const MS = {
   "联系方式": "Nombor telefon",
   "客户姓名": "Nama pelanggan",
   "商品名称": "Nama produk",
+  "添加商品": "Tambah produk",
+  "至少填一个商品": "Tambah sekurang-kurangnya satu produk",
+  "明细没读到，保存时旧明细不会动": "Butiran tidak dapat dimuat — menyimpan tidak akan mengubah butiran sedia ada",
   "导出 CSV": "Eksport CSV",
   "点击「编辑」可修改订单": "Klik \"Sunting\" untuk ubah pesanan",
   "上一页": "Sebelum",
@@ -2924,7 +2956,7 @@ const ICONS = {
 /* 版本号：每次改动并部署都改成当前时间（yyyy-MM-dd.HHmm，例 v2026-11-22.1740），
    登录页左下角会显示它（BUILD · xxxKB），用来区分线上新旧版。
    同一分钟内连续部署，就在后面加 -r2 / -r3 … */
-const BUILD = 'v2026-11-30.1335';
+const BUILD = 'v2026-12-01.1246';
 
 const SUPPORT = {
   name: 'Max Dee',
@@ -4472,7 +4504,7 @@ function statusOptions(selected) {
   }).join('');
 }
 
-function openOrderModal(order) {
+function openOrderModal(order, items, itemsFailed) {
   const editing = !!order;
   let companyField;
 
@@ -4492,7 +4524,6 @@ function openOrderModal(order) {
       '" data-orig-amount="' + esc(round2(order.amount)) + '" data-orig-product="' + esc(order.product_name) + '"'
     : '';
   const cancelledLock = editing && order.status === 'cancelled';
-  const lockAttr = cancelledLock ? ' disabled' : '';
 
   openModal(t(editing ? '编辑订单' : '新建订单'),
     '<form id="orderForm" data-id="' + (order ? order.id : '') + '"' + orderMeta + ' novalidate>' +
@@ -4502,15 +4533,14 @@ function openOrderModal(order) {
         '<datalist id="dlCustomers">' + (state.hist.customers || []).map(function (c) { return '<option value="' + esc(c.name) + '">' + esc(c.phone || '') + '</option>'; }).join('') + '</datalist>' +
         '<label class="field"><span>' + esc(t('联系方式')) + '</span>' +
           '<input class="input" name="customer_phone" maxlength="40" value="' + esc(order ? order.customer_phone : '') + '"></label>' +
-        '<label class="field span-2"><span>' + esc(t('商品名称')) + '<em>*</em></span>' +
-          '<input class="input" name="product_name" list="dlProducts" autocomplete="off" required maxlength="80" value="' + esc(order ? order.product_name : '') + '"' + lockAttr + '></label>' +
-        '<datalist id="dlProducts">' + (state.hist.products || []).map(function (x) { return '<option value="' + esc(x) + '"></option>'; }).join('') + '</datalist>' +
-        '<label class="field"><span>' + esc(t('数量')) + '<em>*</em></span>' +
-          '<input class="input" name="quantity" type="number" min="0" step="1" required value="' + esc(order ? order.quantity : 1) + '"' + lockAttr + '></label>' +
-        '<label class="field"><span>' + esc(t('金额')) + '<em>*</em> <b class="cur-tag" id="amtCur">' +
+        '<div class="field span-2" style="margin:0"><span>' + esc(t('商品')) + '<em>*</em></span>' +
+          '<div class="oi-list" id="orderItems"></div>' +
+          '<div class="oi-total"><span>' + esc(t('合计')) + '</span><span><b class="cur-tag" id="amtCur">' +
           esc(curSymbol(editing ? companyCurrency(order.company_id) : (isSuper() ? (state.companies[0] && state.companies[0].currency) : (state.company && state.company.currency)) || 'SGD')) +
-          '</b></span>' +
-          '<input class="input" name="amount" type="number" min="0" step="0.01" required value="' + esc(order ? Number(order.amount || 0).toFixed(2) : '0.00') + '"' + lockAttr + '></label>' +
+          '</b> <span id="orderTotalAmt">0.00</span></span></div>' +
+          (cancelledLock ? '' : '<div style="margin-top:10px"><button class="btn ghost sm" type="button" data-act="order-add-item">+ ' + esc(t('添加商品')) + '</button></div>') +
+        '</div>' +
+        '<datalist id="dlProducts">' + (state.hist.products || []).map(function (x) { return '<option value="' + esc(x) + '"></option>'; }).join('') + '</datalist>' +
         (cancelledLock ? '<p class="hint span-2" style="margin:-2px 0 4px">' + esc(t('订单已取消：商品、数量、金额已锁定。如需修改，请先把状态改回其他状态并保存，再改这三项。')) + '</p>' : '') +
         '<label class="field"><span>' + esc(t('状态')) + '</span>' +
           '<select class="select" name="status">' + statusOptions(order ? order.status : 'pending') + '</select></label>' +
@@ -4532,6 +4562,11 @@ function openOrderModal(order) {
         '<button class="btn primary" type="submit">' + esc(t('保存')) + '</button>' +
       '</div></form>');
   $('#orderForm').addEventListener('submit', saveOrder);
+
+  /* 明细行：新建给一行空行；编辑用传进来的明细（读不到就给一行摘要行，保存时不动旧明细） */
+  const _orderForm = $('#orderForm');
+  if (_orderForm) _orderForm.dataset.itemsFailed = itemsFailed ? '1' : '';
+  renderOrderItemRows(items && items.length ? items : [{}], cancelledLock);
 
   /* 下拉列表 = 历史商品 ∪ 目录商品：只用历史商品时，没下过单的商品选不到 */
   function refreshProductDatalist() {
@@ -4563,56 +4598,31 @@ function openOrderModal(order) {
     })();
   }
 
-  /* 智能补全：客户名 → 带出电话；客户+商品 → 按【上次单价 × 这次数量】推算金额 */
+  /* 智能补全：客户名 → 带出电话；每行商品 → 按【上次单价 × 这次数量】或目录价推算金额 */
   loadHistory().then(function () {
     refreshProductDatalist();
     const cn = $('#orderForm [name=customer_name]');
-    const pn = $('#orderForm [name=product_name]');
     const ph = $('#orderForm [name=customer_phone]');
-    const am = $('#orderForm [name=amount]');
-    const qt = $('#orderForm [name=quantity]');
-    if (!cn || !pn) return;
-
-    function applySuggestion() {
+    const box = $('#orderItems');
+    if (!cn || !box) return;
+    cn.addEventListener('change', function () {
       const c = findCustomer(cn.value);
       if (c && c.phone && ph && !ph.value) ph.value = c.phone;
-      if (!am) return;
-      if (Number(am.value) && Number(am.value) > 0) return;      // 手填了就不覆盖
-      const qty = Number(qt && qt.value) || 1;
-      const key = String(cn.value || '').trim().toLowerCase() + '|' + String(pn.value || '').trim().toLowerCase();
-      const rec = (state.hist.lastPrice || {})[key];
-      if (rec) {
-        try { document.querySelectorAll('#toastHost > *').forEach(function (n) { n.remove(); }); } catch (e) { }
-        if (Math.abs(qty - rec.qty) > 1e-6) {
-          /* 数量不一样：不自动填，只提示单价，避免把钱填错 */
-          toast(tf('上次单价 {u}；这次数量 {q} 与上次 {p} 不同，金额请自己确认', {
-            u: money(rec.unit, companyCurrency(myCompanyId())), q: qty, p: rec.qty
-          }), 'info');
-          return;
-        }
-        am.value = (Math.round(rec.unit * qty * 100) / 100).toFixed(2);
-        am.dataset.auto = '1';
-        return;
-      }
-      /* 没有上次单价：用商品目录价自动带出（单价 × 数量） */
-      let prod = findProductByName(pn.value);
-      if (!prod || !(Number(prod.price) > 0)) {
-        prod = (state.products || []).filter(function (p) {
-          return String(p.name || '').trim().toLowerCase() === String(pn.value || '').trim().toLowerCase();
-        })[0] || null;
-      }
-      if (prod && Number(prod.price) > 0) {
-        am.value = (Math.round(Number(prod.price) * qty * 100) / 100).toFixed(2);
-        am.dataset.auto = '1';
-      }
-    }
-
-    if (am) am.addEventListener('input', function () { am.dataset.auto = ''; });   /* 手填金额后不再自动覆盖 */
-    cn.addEventListener('change', applySuggestion);
-    pn.addEventListener('change', function () { if (am) { am.value = ''; am.dataset.auto = ''; } applySuggestion(); });
-    pn.addEventListener('input', function () { if (am) { am.value = ''; am.dataset.auto = ''; } applySuggestion(); });
-    if (qt) qt.addEventListener('change', function () { if (am && am.dataset.auto === '1') { am.value = ''; am.dataset.auto = ''; } applySuggestion(); });
-    if (qt) qt.addEventListener('input', function () { if (am && am.dataset.auto === '1') { am.value = ''; am.dataset.auto = ''; } applySuggestion(); });
+    });
+    /* 明细行事件委托：商品/数量变化 → 自动带价；金额手填后不再覆盖；任何变化都重算合计 */
+    box.addEventListener('input', function (e) {
+      const row = e.target.closest('.oi-row');
+      if (!row) return;
+      if (e.target.name === 'item_amount') e.target.dataset.auto = '';
+      if (e.target.name === 'item_product' || e.target.name === 'item_qty') suggestRowAmount(row);
+      updateOrderTotal();
+    });
+    box.addEventListener('change', function (e) {
+      const row = e.target.closest('.oi-row');
+      if (!row) return;
+      if (e.target.name === 'item_product' || e.target.name === 'item_qty') suggestRowAmount(row);
+      updateOrderTotal();
+    });
   });
 
   /* 超级管理员切换公司时，金额后面的货币符号跟着变 */
@@ -4625,26 +4635,217 @@ function openOrderModal(order) {
   }
 }
 
-/* 编辑订单后重建一条明细：删旧明细会触发库存回补，插新明细会扣新数量 */
-async function rebuildOrderItems(orderId, payload) {
-  const prod = findProductByName(payload.product_name);
-  /* 商品目录里没有同名商品：多半是多商品购物车订单，别动旧明细，避免把库存全退掉 */
-  if (!prod) return false;
+/* ---- 手动下单：多商品明细行 ---- */
+function orderItemRowHtml(it, disabled) {
+  const dis = disabled ? ' disabled' : '';
+  return '<div class="oi-row" data-row>' +
+    '<label class="field oi-prod"><span>' + esc(t('商品名称')) + '<em>*</em></span>' +
+      '<div class="oi-pick"><input class="input" name="item_product" list="dlProducts" autocomplete="off" maxlength="80" value="' + esc(it.product_name || '') + '"' + dis + '>' +
+      '<button class="btn ghost sm" type="button" data-act="order-pick-product" title="' + esc(t('选择商品')) + '"' + dis + '>' + esc(t('选')) + '</button></div></label>' +
+    '<label class="field"><span>' + esc(t('数量')) + '<em>*</em></span>' +
+      '<input class="input" name="item_qty" type="number" min="0" step="1" value="' + esc(it.quantity != null ? it.quantity : 1) + '"' + dis + '></label>' +
+    '<label class="field oi-amt"><span>' + esc(t('金额')) + '<em>*</em></span>' +
+      '<input class="input" name="item_amount" type="number" min="0" step="0.01" value="' + esc(it.amount != null ? Number(it.amount).toFixed(2) : '0.00') + '"' + dis + '></label>' +
+    '<button class="btn ghost sm oi-del" type="button" data-act="order-del-item" title="' + esc(t('删除')) + '"' + dis + '>×</button>' +
+  '</div>';
+}
+
+function renderOrderItemRows(items, disabled) {
+  const box = $('#orderItems');
+  if (!box) return;
+  const list = (items && items.length) ? items : [{}];
+  box.innerHTML = list.map(function (it) { return orderItemRowHtml(it, disabled); }).join('');
+  updateOrderTotal();
+}
+
+/* 读表单里的明细行（空商品名的行丢弃） */
+function readOrderRows(form) {
+  const out = [];
+  form.querySelectorAll('.oi-row').forEach(function (row) {
+    const name = (row.querySelector('[name=item_product]').value || '').trim();
+    if (!name) return;
+    out.push({
+      el: row,
+      product_name: name,
+      quantity: Number(row.querySelector('[name=item_qty]').value),
+      amount: Math.round((Number(row.querySelector('[name=item_amount]').value) || 0) * 100) / 100
+    });
+  });
+  return out;
+}
+
+function orderRowsSummary(rows) {
+  const total = round2(rows.reduce(function (s, it) { return s + it.amount; }, 0));
+  const totalQty = rows.reduce(function (s, it) { return s + it.quantity; }, 0);
+  const summary = rows.length === 1
+    ? rows[0].product_name
+    : rows[0].product_name + ' ' + tf('等 {n} 种商品', { n: rows.length });
+  return { total: total, totalQty: totalQty, summary: summary };
+}
+
+function updateOrderTotal() {
+  const form = $('#orderForm');
+  const tag = $('#orderTotalAmt');
+  if (!form || !tag) return;
+  let sum = 0;
+  form.querySelectorAll('.oi-row').forEach(function (row) {
+    const pn = row.querySelector('[name=item_product]');
+    if (!pn || !(pn.value || '').trim()) return;   /* 空商品名的行不计入合计（保存时也会丢弃） */
+    const am = row.querySelector('[name=item_amount]');
+    sum += Number(am && am.value) || 0;
+  });
+  tag.textContent = (Math.round(sum * 100) / 100).toFixed(2);
+}
+
+/* 明细行自动带价：客户+商品 → 上次单价 × 数量；没有上次单价就用目录价；手填的不覆盖 */
+function suggestRowAmount(row) {
+  if (!row) return;
+  const cn = $('#orderForm [name=customer_name]');
+  const pn = row.querySelector('[name=item_product]');
+  const qt = row.querySelector('[name=item_qty]');
+  const am = row.querySelector('[name=item_amount]');
+  if (!pn || !am) return;
+  if (am.dataset.auto === '1') { am.value = ''; am.dataset.auto = ''; }
+  if (Number(am.value) && Number(am.value) > 0) return;      // 手填了就不覆盖
+  const qty = Number(qt && qt.value) || 1;
+  const key = String(cn && cn.value || '').trim().toLowerCase() + '|' + String(pn.value || '').trim().toLowerCase();
+  const rec = (state.hist.lastPrice || {})[key];
+  if (rec) {
+    try { document.querySelectorAll('#toastHost > *').forEach(function (n) { n.remove(); }); } catch (e) { }
+    if (Math.abs(qty - rec.qty) > 1e-6) {
+      /* 数量不一样：不自动填，只提示单价，避免把钱填错 */
+      toast(tf('上次单价 {u}；这次数量 {q} 与上次 {p} 不同，金额请自己确认', {
+        u: money(rec.unit, companyCurrency(myCompanyId())), q: qty, p: rec.qty
+      }), 'info');
+      return;
+    }
+    am.value = (Math.round(rec.unit * qty * 100) / 100).toFixed(2);
+    am.dataset.auto = '1';
+    return;
+  }
+  /* 没有上次单价：用商品目录价自动带出（单价 × 数量） */
+  let prod = findProductByName(pn.value);
+  if (!prod || !(Number(prod.price) > 0)) {
+    prod = (state.products || []).filter(function (p) {
+      return String(p.name || '').trim().toLowerCase() === String(pn.value || '').trim().toLowerCase();
+    })[0] || null;
+  }
+  if (prod && Number(prod.price) > 0) {
+    am.value = (Math.round(Number(prod.price) * qty * 100) / 100).toFixed(2);
+    am.dataset.auto = '1';
+  }
+}
+
+/* 编辑订单：先读明细再开弹窗，避免先显示摘要行再闪换 */
+async function openOrderModalWithItems(o) {
+  let items = null, failed = false;
+  try {
+    const r = await sb.from('order_items').select('product_name,quantity,amount').eq('order_id', o.id).order('created_at', { ascending: true });
+    if (r.error) throw r.error;
+    items = (r.data || []).map(function (x) {
+      return { product_name: x.product_name, quantity: Number(x.quantity) || 0, amount: round2(x.amount) };
+    });
+  } catch (e) { failed = true; }
+  if (!items || !items.length) {
+    items = [{ product_name: o.product_name, quantity: Number(o.quantity) || 0, amount: round2(o.amount) }];
+  }
+  if (failed) toast(t('明细没读到，保存时旧明细不会动'), 'warn');
+  openOrderModal(o, items, failed);
+}
+
+/* 库存不足三选一（用确认弹窗，不会把订单表单顶掉；返回 'a' | true | false） */
+function stockChoiceDialog(r) {
+  return new Promise(function (resolve) {
+    confirmResolve = resolve;
+    $('#confirmTitle').textContent = t('库存不足');
+    $('#confirmText').textContent = stockShortText(r);
+    const ok = $('#confirmOk');
+    ok.textContent = tf('照原数量 {d}{u} 下单（欠货）', { d: r.need, u: r.p.unit ? ' ' + r.p.unit : '' });
+    ok.className = 'btn ghost';
+    ok.disabled = false;
+    $('#confirmExtra').innerHTML =
+      '<div style="display:grid;gap:8px">' +
+      '<button class="btn primary block" type="button" data-act="stock-pick" data-c="a">' + esc(tf('先按现有 {s}{u} 下单', { s: r.stock, u: r.p.unit ? ' ' + r.p.unit : '' })) + '</button>' +
+      '</div>';
+    $('#confirmHost').hidden = false;
+    syncScrollLock();
+  });
+}
+
+/* 点选商品：列出本公司商品，点一下填进这一行并自动带价（iPhone 上 datalist 弹不出来，所以给个列表） */
+function productPickListHtml(list) {
+  if (!list || !list.length) {
+    return '<div class="empty"><b>' + esc(t('还没有商品')) + '</b>' + esc(t('到「商品管理」添加第一个商品')) + '</div>';
+  }
+  const cur = companyCurrency(myCompanyId());
+  return '<div class="pick-list">' + list.map(function (p) {
+    const stock = (p.stock === null || p.stock === undefined) ? '' : (Number(p.stock) <= 0 ? esc(t('缺货')) : esc(t('库存')) + ' ' + p.stock);
+    const price = (Number(p.price) > 0) ? esc(money(p.price, cur)) + (p.unit ? ' / ' + esc(p.unit) : '') : '';
+    const meta = [price, stock].filter(Boolean).join(' · ');
+    return '<button class="btn ghost block pick-item" type="button" data-act="order-pick" data-name="' + esc(p.name) + '">' +
+      '<span>' + esc(p.name) + '</span>' +
+      (meta ? '<span class="muted">' + meta + '</span>' : '') +
+    '</button>';
+  }).join('') + '</div>';
+}
+
+function renderProductPicker(list, loading) {
+  $('#confirmTitle').textContent = t('选择商品');
+  $('#confirmText').textContent = '';
+  const ok = $('#confirmOk');
+  ok.textContent = t('关闭');
+  ok.className = 'btn ghost';
+  ok.disabled = false;
+  $('#confirmExtra').innerHTML = loading
+    ? '<div class="empty"><b>' + esc(t('加载中…')) + '</b></div>'
+    : productPickListHtml(list);
+  confirmResolve = null;   /* 点选完直接关，不用等结果 */
+  $('#confirmHost').hidden = false;
+  syncScrollLock();
+}
+
+function openProductPicker(row) {
+  state.pickRow = row;
+  const list = (state.products || []).slice();
+  if (list.length) { renderProductPicker(list, false); return; }
+  renderProductPicker([], true);
+  /* 目录还没加载完：拉一次再刷新列表 */
+  (async function () {
+    try {
+      let q = sb.from('products').select('id,name,price,stock,unit');
+      if (!isSuper()) q = q.eq('company_id', myCompanyId());
+      const r = await q.order('created_at', { ascending: false });
+      if (!r.error && r.data) {
+        state.products = r.data || [];
+        state.products.forEach(function (pr) { pr.price = round2(pr.price); });
+        refreshProductDatalist();
+        if (!$('#confirmHost').hidden && state.pickRow) renderProductPicker(state.products.slice(), false);
+      }
+    } catch (e) { /* 忽略，列表里还是“还没有商品” */ }
+  })();
+}
+
+/* 编辑订单后重建明细：删旧明细会触发库存回补，逐条插新明细扣新数量 */
+async function rebuildOrderItems(orderId, items) {
   const del = await sb.from('order_items').delete().eq('order_id', orderId);
   if (del.error) throw del.error;
-  const q = Number(payload.quantity) || 1;
-  const amount = Number(payload.amount) || 0;
-  const itRes = await sb.from('order_items').insert({
-    order_id: orderId,
-    product_id: prod.id,
-    product_name: payload.product_name,
-    price: round2(amount / (q || 1)),
-    quantity: q,
-    amount: round2(amount)
-  }).select();
-  if (itRes.error) throw itRes.error;
-  const itRow = (itRes.data && itRes.data[0]) || null;
-  if (itRow && itRow.id) await allocateBatches(itRow.id, prod.id, q);
+  for (const it of items) {
+    const prod = findProductByName(it.product_name);
+    if (!prod) continue;   /* 目录外商品不建明细（与新建一致） */
+    const q = Number(it.quantity) || 0;
+    const amt = round2(it.amount);
+    const ins = await sb.from('order_items').insert({
+      order_id: orderId,
+      product_id: prod.id,
+      product_name: it.product_name,
+      price: round2(amt / (q || 1)),
+      quantity: q,
+      amount: amt
+    }).select();
+    if (ins.error) throw ins.error;
+    const row = (ins.data && ins.data[0]) || null;
+    if (row && row.id) await allocateBatches(row.id, prod.id, q);
+  }
   return true;
 }
 
@@ -4657,16 +4858,22 @@ async function saveOrder(event) {
   const id = form.dataset.id || '';
   const oldStatus = form.dataset.status || '';
   const wasCancelled = !!id && oldStatus === 'cancelled';
+  const itemsFailed = form.dataset.itemsFailed === '1';
 
   const customerName = form.customer_name.value.trim();
-  const productName = form.product_name.value.trim();
-  const quantity = Number(form.quantity.value);
-  const amount = Math.round((Number(form.amount.value) || 0) * 100) / 100;
-
+  /* 明细行：空商品名的行丢弃；一行都没有就报错 */
+  const rows = readOrderRows(form);
   if (!customerName) { errBox.textContent = t('请填写客户姓名'); return; }
-  if (!productName) { errBox.textContent = t('请填写商品名称'); return; }
-  if (!isFinite(quantity) || quantity < 0) { errBox.textContent = t('数量必须是不小于 0 的数字'); return; }
-  if (!isFinite(amount) || amount < 0) { errBox.textContent = t('金额必须是不小于 0 的数字'); return; }
+  if (!rows.length) { errBox.textContent = t('至少填一个商品'); return; }
+  for (const it of rows) {
+    if (!isFinite(it.quantity) || it.quantity < 0) { errBox.textContent = t('数量必须是不小于 0 的数字'); return; }
+    if (!isFinite(it.amount) || it.amount < 0) { errBox.textContent = t('金额必须是不小于 0 的数字'); return; }
+  }
+  /* 订单级数字由明细汇总：金额 = 各行之和，数量 = 各行之和，商品名 = 首行（多行加"等 N 种商品"） */
+  const _sum = orderRowsSummary(rows);
+  const productName = _sum.summary;
+  const quantity = _sum.totalQty;
+  const amount = _sum.total;
   /* 付款金额归一化：已付清 → 全额；未付 → 0；部分付款不能超过金额 */
   const payStatus = form.payment_status.value;
   let paidAmount = Number(form.paid_amount.value) || 0;
@@ -4681,21 +4888,34 @@ async function saveOrder(event) {
   const companyId = isSuper() ? form.company_id.value : myCompanyId();
   if (!companyId) { errBox.textContent = t('请选择公司'); return; }
 
-  /* 库存检查：不够就弹三选一，老板决定（编辑已取消的订单不涉及库存） */
+  /* 库存检查：逐行查，不够就弹三选一，老板决定（编辑已取消的订单不涉及库存） */
   await loadStockMap(true);
   if (!wasCancelled && !state.oversell) {
-    const r = checkStock(productName, quantity);
-    if (r && r.stock <= 0) {
-      errBox.textContent = tf('{n} 库存为 0，不能下单', { n: r.p.name });
-      alertBox(t('库存不足'), tf('{n} 库存为 0，不能下单', { n: r.p.name }));
+    let short = null;
+    let zeroRow = null;
+    for (const it of rows) {
+      const r = checkStock(it.product_name, it.quantity);
+      if (!r) continue;
+      if (r.stock <= 0) { zeroRow = it; break; }
+      if (!short) short = { it: it, r: r };
+    }
+    if (zeroRow) {
+      errBox.textContent = tf('{n} 库存为 0，不能下单', { n: zeroRow.product_name });
       return;
     }
-    if (r) {
-      stockWarnModal(r,
-        function () { form.quantity.value = r.stock; state.oversell = false; form.requestSubmit(); },
-        function () { state.oversell = true; form.requestSubmit(); },
-        function () { closeModal(); });
-      return;
+    if (short) {
+      /* 确认弹窗不顶掉订单表单，选完直接在原表单上改数量重提交 */
+      const choice = await stockChoiceDialog(short.r);
+      if (choice === 'a') {
+        short.it.el.querySelector('[name=item_qty]').value = short.r.stock;
+        suggestRowAmount(short.it.el);
+        updateOrderTotal();
+        state.oversell = false;
+        form.requestSubmit();
+        return;
+      }
+      if (choice === true) { state.oversell = true; form.requestSubmit(); return; }
+      return;   /* 取消：留在表单里改 */
     }
   }
   state.oversell = false;
@@ -4760,9 +4980,9 @@ async function saveOrder(event) {
     if (res.error) throw res.error;
 
     /* 编辑且不是取消单：重建明细，让库存按新数量重算（删旧明细先回补，插新明细则扣新数） */
-    if (id && !wasCancelled && payload.status !== 'cancelled') {
+    if (id && !wasCancelled && payload.status !== 'cancelled' && !itemsFailed) {
       try {
-        await rebuildOrderItems(id, payload);
+        await rebuildOrderItems(id, rows);
         loadStockMap(true).catch(function () {});
       } catch (e) {
         toast(t('订单已更新，但明细没重建，库存可能不准 —— 请到商品页手动调库存'), 'error');
@@ -4772,23 +4992,26 @@ async function saveOrder(event) {
 
     /* 注意：先不关框——新建单的明细插入（库存触发器扣减）还在后面，关早了用户切到商品页会看到旧库存 */
 
-    /* 新建的手动单补一条明细，让库存触发器自动扣减 */
+    /* 新建的手动单按行补明细，让库存触发器逐项扣减 */
     if (!id) {
       try {
         const row = (res.data && res.data[0]) || null;
-        const prod = findProductByName(productName);
-        if (row && row.id && prod) {
-          const q = Number(payload.quantity) || 1;
-          const itRes = await sb.from('order_items').insert({
-            order_id: row.id,
-            product_id: prod.id,
-            product_name: payload.product_name,
-            price: round2((Number(payload.amount) || 0) / (q || 1)),
-            quantity: q,
-            amount: round2(payload.amount)
-          }).select();
-          const itRow = (itRes.data && itRes.data[0]) || null;
-          if (itRow && itRow.id) await allocateBatches(itRow.id, prod.id, q);
+        if (row && row.id) {
+          for (const it of rows) {
+            const prod = findProductByName(it.product_name);
+            if (!prod) continue;
+            const q = Number(it.quantity) || 0;
+            const itRes = await sb.from('order_items').insert({
+              order_id: row.id,
+              product_id: prod.id,
+              product_name: it.product_name,
+              price: round2(it.amount / (q || 1)),
+              quantity: q,
+              amount: round2(it.amount)
+            }).select();
+            const itRow = (itRes.data && itRes.data[0]) || null;
+            if (itRow && itRow.id) await allocateBatches(itRow.id, prod.id, q);
+          }
           loadStockMap(true).catch(function () {});
         }
       } catch (e) {
@@ -7356,7 +7579,7 @@ async function openBellOrder(id) {
     const res = await sb.from('orders').select('*').eq('id', id).limit(1);
     const o = (res && res.data && res.data[0]) || null;
     await switchView('orders');
-    if (o) { openOrderModal(o); }
+    if (o) { openOrderModalWithItems(o); }
     else { toast(t('这张订单可能已被删除'), 'warn'); }
   } catch (e) {
     try { await switchView('orders'); } catch (x) { }
@@ -7411,20 +7634,6 @@ function alertBox(title, text) {
     '<div class="form-actions" style="justify-content:center">' +
       '<button class="btn primary" type="button" data-close>' + esc(t('知道了')) + '</button>' +
     '</div>');
-}
-
-function stockWarnModal(r, onAvailable, onFull, onCancel) {
-  openModal(t('库存不足'), 
-    '<div class="empty" style="padding:6px 4px 12px">' +
-      '<b>' + esc(stockShortText(r)) + '</b>' +
-      '<div class="cell-sub" style="margin-top:6px">' + esc(t('要怎么办？你来定')) + '</div>' +
-    '</div>' +
-    '<div style="display:grid;gap:8px">' +
-      '<button class="btn primary block" type="button" data-act="stock-choice" data-c="a">' + esc(tf('先按现有 {s}{u} 下单', { s: r.stock, u: r.p.unit ? ' ' + r.p.unit : '' })) + '</button>' +
-      '<button class="btn ghost block" type="button" data-act="stock-choice" data-c="b">' + esc(tf('照原数量 {d}{u} 下单（欠货）', { d: r.need, u: r.p.unit ? ' ' + r.p.unit : '' })) + '</button>' +
-      '<button class="btn ghost block" type="button" data-act="stock-choice" data-c="c">' + esc(t('先不下单')) + '</button>' +
-    '</div>');
-  state.stockChoice = { r: r, a: onAvailable, b: onFull, c: onCancel };
 }
 
 /* 铃铛里的缺货条目（纯前端计算，刷新后依然在） */
@@ -8009,7 +8218,7 @@ function bindEvents() {
       case 'new-order': openOrderModal(null); break;
       case 'edit-order': {
         const o = state.orders.rows.filter(function (r) { return r.id === id; })[0];
-        if (o) openOrderModal(o);
+        if (o) openOrderModalWithItems(o);
         break;
       }
       case 'emp-status': openEmployeeStatus(id); break;
@@ -8056,14 +8265,48 @@ function bindEvents() {
       case 'my-profile': openMyProfile(); break;
       case 'goto-orders': closeModal(); switchView('orders'); break;
       case 'export-csv': exportOrdersCsv(); break;
-      case 'stock-choice': {
-        const c = el.dataset.c;
-        const ctx = state.stockChoice || {};
-        closeModal();
-        state.stockChoice = null;
-        if (c === 'a' && ctx.a) ctx.a();
-        else if (c === 'b' && ctx.b) ctx.b();
-        else if (c === 'c' && ctx.c) ctx.c();
+      case 'stock-pick': resolveConfirm(el.dataset.c); break;
+      case 'order-pick-product': {
+        const row = el.closest('.oi-row');
+        if (row) openProductPicker(row);
+        break;
+      }
+      case 'order-pick': {
+        const row = state.pickRow;
+        const name = el.dataset.name || '';
+        if (row && document.contains(row) && name) {
+          const inp = row.querySelector('[name=item_product]');
+          if (inp) { inp.value = name; suggestRowAmount(row); updateOrderTotal(); }
+        }
+        state.pickRow = null;
+        resolveConfirm(true);
+        break;
+      }
+      case 'order-add-item': {
+        const box = $('#orderItems');
+        if (box) {
+          box.insertAdjacentHTML('beforeend', orderItemRowHtml({}, ''));
+          updateOrderTotal();
+          const rows = box.querySelectorAll('.oi-row');
+          const last = rows[rows.length - 1];
+          const inp = last && last.querySelector('[name=item_product]');
+          if (inp) inp.focus();
+        }
+        break;
+      }
+      case 'order-del-item': {
+        const row = el.closest('.oi-row');
+        const box = $('#orderItems');
+        if (row && box) {
+          if (box.querySelectorAll('.oi-row').length <= 1) {
+            /* 只剩一行：清空而不是删除 */
+            row.querySelector('[name=item_product]').value = '';
+            row.querySelector('[name=item_qty]').value = 1;
+            const am = row.querySelector('[name=item_amount]');
+            if (am) { am.value = '0.00'; am.dataset.auto = ''; }
+          } else row.remove();
+          updateOrderTotal();
+        }
         break;
       }
       case 'ship-order': {
