@@ -2956,7 +2956,7 @@ const ICONS = {
 /* 版本号：每次改动并部署都改成当前时间（yyyy-MM-dd.HHmm，例 v2026-11-22.1740），
    登录页左下角会显示它（BUILD · xxxKB），用来区分线上新旧版。
    同一分钟内连续部署，就在后面加 -r2 / -r3 … */
-const BUILD = 'v2026-12-01.1246';
+const BUILD = 'v2026-12-01.1310';
 
 const SUPPORT = {
   name: 'Max Dee',
@@ -4613,13 +4613,15 @@ function openOrderModal(order, items, itemsFailed) {
     box.addEventListener('input', function (e) {
       const row = e.target.closest('.oi-row');
       if (!row) return;
-      if (e.target.name === 'item_amount') e.target.dataset.auto = '';
+      if (e.target.name === 'item_amount') { e.target.dataset.auto = ''; e.target.dataset.manual = '1'; }
+      if (e.target.name === 'item_product') row.dataset.unit = '';   /* D23：换了商品，原单价作废 */
       if (e.target.name === 'item_product' || e.target.name === 'item_qty') suggestRowAmount(row);
       updateOrderTotal();
     });
     box.addEventListener('change', function (e) {
       const row = e.target.closest('.oi-row');
       if (!row) return;
+      if (e.target.name === 'item_product') row.dataset.unit = '';   /* D23：换了商品，原单价作废 */
       if (e.target.name === 'item_product' || e.target.name === 'item_qty') suggestRowAmount(row);
       updateOrderTotal();
     });
@@ -4638,7 +4640,9 @@ function openOrderModal(order, items, itemsFailed) {
 /* ---- 手动下单：多商品明细行 ---- */
 function orderItemRowHtml(it, disabled) {
   const dis = disabled ? ' disabled' : '';
-  return '<div class="oi-row" data-row>' +
+  /* D23：编辑旧单时把原单价记在行上，改数量就按原单价重算（手改过金额的除外） */
+  const unit = (it.amount != null && Number(it.quantity) > 0) ? round2(Number(it.amount) / Number(it.quantity)) : 0;
+  return '<div class="oi-row" data-row' + (unit > 0 ? ' data-unit="' + unit.toFixed(2) + '"' : '') + '>' +
     '<label class="field oi-prod"><span>' + esc(t('商品名称')) + '<em>*</em></span>' +
       '<div class="oi-pick"><input class="input" name="item_product" list="dlProducts" autocomplete="off" maxlength="80" value="' + esc(it.product_name || '') + '"' + dis + '>' +
       '<button class="btn ghost sm" type="button" data-act="order-pick-product" title="' + esc(t('选择商品')) + '"' + dis + '>' + esc(t('选')) + '</button></div></label>' +
@@ -4705,9 +4709,18 @@ function suggestRowAmount(row) {
   const qt = row.querySelector('[name=item_qty]');
   const am = row.querySelector('[name=item_amount]');
   if (!pn || !am) return;
+  const qty = Number(qt && qt.value) || 1;
+  /* D23：金额是手改过的，永远不覆盖（改数量也不动） */
+  if (am.dataset.manual === '1') return;
+  /* D23：有原单价（编辑旧单、或之前自动填过），改数量就按单价重算 */
+  const unit = Number(row.dataset.unit) || 0;
+  if (unit > 0) {
+    am.value = (Math.round(unit * qty * 100) / 100).toFixed(2);
+    am.dataset.auto = '1';
+    return;
+  }
   if (am.dataset.auto === '1') { am.value = ''; am.dataset.auto = ''; }
   if (Number(am.value) && Number(am.value) > 0) return;      // 手填了就不覆盖
-  const qty = Number(qt && qt.value) || 1;
   const key = String(cn && cn.value || '').trim().toLowerCase() + '|' + String(pn.value || '').trim().toLowerCase();
   const rec = (state.hist.lastPrice || {})[key];
   if (rec) {
@@ -4721,6 +4734,7 @@ function suggestRowAmount(row) {
     }
     am.value = (Math.round(rec.unit * qty * 100) / 100).toFixed(2);
     am.dataset.auto = '1';
+    row.dataset.unit = String(rec.unit);   /* D23：记住单价，下次改数量按它重算 */
     return;
   }
   /* 没有上次单价：用商品目录价自动带出（单价 × 数量） */
@@ -4733,6 +4747,7 @@ function suggestRowAmount(row) {
   if (prod && Number(prod.price) > 0) {
     am.value = (Math.round(Number(prod.price) * qty * 100) / 100).toFixed(2);
     am.dataset.auto = '1';
+    row.dataset.unit = String(Number(prod.price));   /* D23：记住单价，下次改数量按它重算 */
   }
 }
 
@@ -4888,9 +4903,10 @@ async function saveOrder(event) {
   const companyId = isSuper() ? form.company_id.value : myCompanyId();
   if (!companyId) { errBox.textContent = t('请选择公司'); return; }
 
-  /* 库存检查：逐行查，不够就弹三选一，老板决定（编辑已取消的订单不涉及库存） */
+  /* D24：库存检查：逐行查，不够就弹三选一，老板决定（改成取消的订单不涉及库存，直接放行） */
+  const toCancelled = form.status && form.status.value === 'cancelled';
   await loadStockMap(true);
-  if (!wasCancelled && !state.oversell) {
+  if (!wasCancelled && !toCancelled && !state.oversell) {
     let short = null;
     let zeroRow = null;
     for (const it of rows) {
@@ -4949,7 +4965,8 @@ async function saveOrder(event) {
   let saveProductName = productName;
   let saveQuantity = quantity;
   let saveAmount = amount;
-  if (wasCancelled) {
+  /* D24：刚改成取消的单也用原值（明细不重建，表头要跟明细一致） */
+  if (wasCancelled || (toCancelled && id)) {
     saveProductName = form.dataset.origProduct || productName;
     saveQuantity = Number(form.dataset.origQty);
     saveAmount = round2(form.dataset.origAmount);
