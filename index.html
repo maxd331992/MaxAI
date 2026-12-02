@@ -2956,7 +2956,7 @@ const ICONS = {
 /* 版本号：每次改动并部署都改成当前时间（yyyy-MM-dd.HHmm，例 v2026-11-22.1740），
    登录页左下角会显示它（BUILD · xxxKB），用来区分线上新旧版。
    同一分钟内连续部署，就在后面加 -r2 / -r3 … */
-const BUILD = 'v2026-12-01.1310';
+const BUILD = 'v2026-12-03.0046';
 
 const SUPPORT = {
   name: 'Max Dee',
@@ -3891,7 +3891,8 @@ function navItems() {
   /* 平台方（super_admin）不参与任何公司的订单，连入口都不给 */
   if (!isSuper()) list.push('orders', 'menu');
   if (isStaff() && !isSuper()) list.push('credit');
-  if (isStaff()) list.push('products');
+  /* 平台方（super_admin）不看各公司商品，连入口都不给（同订单） */
+  if (isStaff() && !isSuper()) list.push('products');
   if (isStaff()) list.push('users');
   if (isSuper()) list.push('companies');
   if (isStaff()) list.push('audit');
@@ -3937,6 +3938,7 @@ async function switchView(id) {
   if (id === 'setup' && !isSuper()) return;
   if (id === 'account' && !isCustomer()) return;
   if (id === 'orders' && isSuper()) return;   // 平台方没有订单视图
+  if (id === 'products' && isSuper()) return; // 平台方不看商品视图
 
   state.view = id;
   $$('.view').forEach(function (v) { v.classList.toggle('active', v.id === 'view-' + id); });
