@@ -5,6 +5,18 @@
 <meta name="theme-color" content="#05070e">
 <meta name="description" content="MaxAI Portal">
 <title>MaxAI Portal · 您的公司订单平台</title>
+<link rel="manifest" href="/manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MaxAI Portal">
+<link rel="apple-touch-icon" href="/icon.svg">
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  OneSignalDeferred.push(async function (OneSignal) {
+    await OneSignal.init({ appId: "2bfb11a1-c753-4939-b565-cdad8426fdbb" });
+  });
+</script>
 <link rel="icon" type="image/png" href="data:image/png;base64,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">
 <style>/* ==========================================================================
    MaxAI Portal · 深色科技风主题
@@ -2956,7 +2968,7 @@ const ICONS = {
 /* 版本号：每次改动并部署都改成当前时间（yyyy-MM-dd.HHmm，例 v2026-11-22.1740），
    登录页左下角会显示它（BUILD · xxxKB），用来区分线上新旧版。
    同一分钟内连续部署，就在后面加 -r2 / -r3 … */
-const BUILD = 'v2026-12-03.0046';
+const BUILD = 'v2026-12-04.0001';
 
 const SUPPORT = {
   name: 'Max Dee',
@@ -3795,6 +3807,7 @@ async function doRegister(event) {
 
 async function doLogout() {
   try { stopBell(); } catch (e) { }
+  oneSignalLogout();
   const ok = await confirmAction({
     title: t('退出登录'),
     text: t('确定要退出当前账号吗？'),
@@ -3860,6 +3873,7 @@ async function enterApp() {
     $('#appShell').hidden = false;
 
     startBell();
+    oneSignalLoginMe();
     await switchView(isCustomer() ? 'menu' : (isEmployee() ? 'orders' : 'dashboard'));
   } catch (e) {
     console.error(e);
@@ -5982,6 +5996,38 @@ async function enableAlerts() {
   } catch (e) {
     toast(errMsg(e), 'error');
   }
+}
+
+/* OneSignal phone push (v16 User Model). No-ops if the SDK failed to load. */
+function oneSignalReady() { return !!(window.OneSignalDeferred && window.OneSignal); }
+function oneSignalCall(fn) {
+  try {
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    window.OneSignalDeferred.push(async function (OneSignal) { try { await fn(OneSignal); } catch (e) { console.error(e); } });
+  } catch (e) { /* ignore */ }
+}
+function oneSignalLoginMe() {
+  if (!state.me) return;
+  oneSignalCall(async function (OneSignal) {
+    await OneSignal.login(String(state.me.id)); // external_id = Supabase user UUID
+    OneSignal.User.addTags({
+      company_id: String(state.me.company_id || ''),
+      role: String(state.me.role || '')
+    });
+  });
+}
+function oneSignalLogout() {
+  oneSignalCall(async function (OneSignal) { try { await OneSignal.logout(); } catch (e) {} });
+}
+async function enablePush() {
+  // Reuse the existing "enable alerts" button: ask OneSignal for permission.
+  // On iOS this only works from the Home Screen web app, after a user tap.
+  oneSignalCall(async function (OneSignal) {
+    await OneSignal.Notifications.requestPermission();
+    await OneSignal.User.PushSubscription.optIn();
+    oneSignalLoginMe();
+  });
+  await enableAlerts(); // keep the existing in-page browser alert as well
 }
 
 /* ----------------------------------------------------------------------------
@@ -8279,7 +8325,7 @@ function bindEvents() {
         });
         break;
       }
-      case 'enable-alert': enableAlerts(); break;
+      case 'enable-alert': enablePush(); break;
       case 'change-pw': openChangePw(); break;
       case 'my-profile': openMyProfile(); break;
       case 'goto-orders': closeModal(); switchView('orders'); break;
