@@ -2966,7 +2966,27 @@ const ICONS = {
 /* 版本号：每次改动并部署都改成当前时间（yyyy-MM-dd.HHmm，例 v2026-11-22.1740），
    登录页左下角会显示它（BUILD · xxxKB），用来区分线上新旧版。
    同一分钟内连续部署，就在后面加 -r2 / -r3 … */
-const BUILD = 'v2026-12-04.0001';
+const BUILD = 'v2026-12-10.0001';
+
+/* 订单状态推送：状态改成功后通知订阅用户。只发不等人，失败也绝不影响改状态 */
+const PUSH_URL = 'https://gclmvcazzeikjguukhhz.supabase.co/functions/v1/send-order-push';
+function notifyOrderStatus(o, oldStatus, newStatus) {
+  try {
+    if (!o || oldStatus === newStatus) return;
+    fetch(PUSH_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        order_id: o.id,
+        order_number: o.order_no || '',
+        old_status: oldStatus,
+        new_status: newStatus,
+        company_name: (state.company && state.company.name) || '',
+        total: Number(o.amount) || 0
+      })
+    }).catch(function (e) { console.warn('push notify failed', e); });
+  } catch (e) { console.warn('push notify failed', e); }
+}
 
 const SUPPORT = {
   name: 'Max Dee',
@@ -5096,6 +5116,7 @@ function openEmployeeStatus(id) {
     try {
       const res = await sb.from('orders').update({ status: f.status.value }).eq('id', o.id);
       if (res.error) throw res.error;
+      notifyOrderStatus(o, o.status, f.status.value);
       closeModal();
       toast(t('订单状态已更新'), 'ok');
       await loadOrders(state.orders.page);
@@ -7540,6 +7561,7 @@ async function markShipped(o) {
   finally { setBusy(false); }
   if (res && res.error) { toast(errMsg(res.error), 'error'); return; }
 
+  notifyOrderStatus(o, o.status, 'shipped');
   toast(t('已标记为已发货'), 'ok');
   _shipOrder = Object.assign({}, o, { status: 'shipped' });
 
