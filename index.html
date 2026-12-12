@@ -1476,6 +1476,7 @@ const EN = {
   "分类": "Category",
   "价格": "Price",
   "单位": "Unit",
+  "件 / 箱 / kg / 次": "pcs / box / kg / session",
   "库存": "Stock",
   "选": "Pick",
   "选择商品": "Choose product",
@@ -2200,6 +2201,7 @@ const MS = {
   "分类": "Kategori",
   "价格": "Harga",
   "单位": "Unit",
+  "件 / 箱 / kg / 次": "biji / kotak / kg / kali",
   "库存": "Stok",
   "选": "Pilih",
   "选择商品": "Pilih produk",
@@ -3005,7 +3007,7 @@ const ICONS = {
 /* 版本号：每次改动并部署都改成当前时间（yyyy-MM-dd.HHmm，例 v2026-11-22.1740），
    登录页左下角会显示它（BUILD · xxxKB），用来区分线上新旧版。
    同一分钟内连续部署，就在后面加 -r2 / -r3 … */
-const BUILD = 'v2026-12-12.0001';
+const BUILD = 'v2026-12-12.0002';
 
 /* 订单状态推送：状态改成功后通知订阅用户。只发不等人，失败也绝不影响改状态 */
 const PUSH_URL = 'https://gclmvcazzeikjguukhhz.supabase.co/functions/v1/send-order-push';
@@ -6846,7 +6848,7 @@ function openProductModal(p) {
         '<label class="field"><span>' + esc(t('价格')) + ' (' + esc(curSymbol(cur)) + ')<em>*</em></span>' +
           '<input class="input" name="price" type="number" min="0" step="0.01" required value="' + esc(editing ? Number(p.price || 0).toFixed(2) : '0.00') + '"></label>' +
         '<label class="field"><span>' + esc(t('单位')) + '</span>' +
-          '<input class="input" name="unit" maxlength="10" placeholder="件 / 箱 / kg / 次" value="' + esc(editing ? (p.unit || '') : '') + '"></label>' +
+          '<input class="input" name="unit" maxlength="10" placeholder="' + esc(t('件 / 箱 / kg / 次')) + '" value="' + esc(editing ? (p.unit || '') : '') + '"></label>' +
         '<label class="field"><span>' + esc(t('保质期（天）')) + '</span>' +
           '<input class="input" name="shelf_life_days" type="number" min="0" step="1" value="' + esc(editing && p.shelf_life_days ? p.shelf_life_days : '') + '"></label>' +
         '<label class="field"><span>' + esc(t('库存')) + '</span>' +
@@ -8599,6 +8601,36 @@ document.addEventListener('DOMContentLoaded', boot);
 (function () {
   var SKIP = { checkbox: 1, radio: 1, file: 1, hidden: 1, submit: 1, button: 1, reset: 1, image: 1, color: 1, range: 1 };
   var ID_LABEL = { fpayment: '付款', fstatus: '状态', fcompany: '公司', menuCat: '分类', auditEntity: '动作', ffrom: '开始日期', fto: '结束日期' };
+  var revMap = null;
+  function hintKeyFor(origPh) {
+    if (!origPh) return null;
+    try {
+      if (!revMap) {
+        revMap = {};
+        [EN, MS].forEach(function (d) {
+          Object.keys(d).forEach(function (k) {
+            if (!(k in revMap)) revMap[k] = k;
+            if (d[k] && !(d[k] in revMap)) revMap[d[k]] = k;
+          });
+        });
+      }
+      return revMap[origPh] || null;
+    } catch (e) { return null; }
+  }
+  function hintText(el) {
+    var key = el.dataset.flPhKey;
+    if (key) { try { return t(key); } catch (e) { /* fall through */ } }
+    return el.dataset.flPh;
+  }
+  function refreshHints() {
+    document.querySelectorAll('[data-fl-ph-key]').forEach(function (el) {
+      var txt = hintText(el);
+      if (txt) {
+        el.dataset.flPh = txt;
+        if (document.activeElement === el && el.getAttribute('placeholder') !== ' ') el.setAttribute('placeholder', txt);
+      }
+    });
+  }
   var EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
   function eligible(el) {
     if (!el || el.dataset.fl) return false;
@@ -8659,11 +8691,15 @@ document.addEventListener('DOMContentLoaded', boot);
       if (el.style[p]) { wrap.style[p] = el.style[p]; el.style[p] = ''; }
     });
     var origPh = el.getAttribute('placeholder');
-    if (origPh && origPh.trim() && origPh.trim() !== labelText) el.dataset.flPh = origPh;
+    if (origPh && origPh.trim() && origPh.trim() !== labelText) {
+      el.dataset.flPh = origPh;
+      var phKey = el.dataset.i18nPh || hintKeyFor(origPh);
+      if (phKey) el.dataset.flPhKey = phKey;
+    }
     if (el.tagName !== 'SELECT') {
       el.setAttribute('placeholder', ' ');
       el.removeAttribute('data-i18n-ph');
-      el.addEventListener('focus', function () { if (el.dataset.flPh) el.setAttribute('placeholder', el.dataset.flPh); });
+      el.addEventListener('focus', function () { var h = hintText(el); if (h) el.setAttribute('placeholder', h); });
       el.addEventListener('blur', function () { el.setAttribute('placeholder', ' '); });
     }
     el.dataset.fl = '1';
@@ -8674,6 +8710,7 @@ document.addEventListener('DOMContentLoaded', boot);
     root.querySelectorAll('input,select,textarea').forEach(enhance);
   }
   scan(document);
+  new MutationObserver(refreshHints).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   new MutationObserver(function (muts) {
     muts.forEach(function (m) {
       m.addedNodes.forEach(function (n) { if (n.nodeType === 1) scan(n); });
