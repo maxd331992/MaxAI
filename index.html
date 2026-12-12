@@ -3007,7 +3007,7 @@ const ICONS = {
 /* 版本号：每次改动并部署都改成当前时间（yyyy-MM-dd.HHmm，例 v2026-11-22.1740），
    登录页左下角会显示它（BUILD · xxxKB），用来区分线上新旧版。
    同一分钟内连续部署，就在后面加 -r2 / -r3 … */
-const BUILD = 'v2026-12-12.0002';
+const BUILD = 'v2026-12-12.0003';
 
 /* 订单状态推送：状态改成功后通知订阅用户。只发不等人，失败也绝不影响改状态 */
 const PUSH_URL = 'https://gclmvcazzeikjguukhhz.supabase.co/functions/v1/send-order-push';
@@ -3023,6 +3023,26 @@ function notifyOrderStatus(o, oldStatus, newStatus) {
         old_status: oldStatus,
         new_status: newStatus,
         company_name: (state.company && state.company.name) || '',
+        total: Number(o.amount) || 0
+      })
+    }).catch(function (e) { console.warn('push notify failed', e); });
+  } catch (e) { console.warn('push notify failed', e); }
+}
+
+/* 新订单推送：客人下单 / 员工手动建单成功后通知订阅用户。同样只发不等人，失败不影响下单 */
+function notifyNewOrder(o, compName) {
+  try {
+    if (!o || !o.id) return;
+    fetch(PUSH_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        event: 'new_order',
+        order_id: o.id,
+        order_number: o.order_no || '',
+        old_status: '',
+        new_status: o.status || 'pending',
+        company_name: compName || (state.company && state.company.name) || '',
         total: Number(o.amount) || 0
       })
     }).catch(function (e) { console.warn('push notify failed', e); });
@@ -5112,6 +5132,12 @@ async function saveOrder(event) {
       }
     }
 
+    /* 手动建的新单也通知老板/员工（已发货/已完成/已取消的补录单不吵人） */
+    if (!id && (payload.status === 'pending' || payload.status === 'confirmed')) {
+      const newRow = (res.data && res.data[0]) || null;
+      if (newRow) notifyNewOrder(newRow, (state.companyMap[companyId] && state.companyMap[companyId].name) || '');
+    }
+
     toast(t(id ? '订单已更新' : '订单已创建'), 'ok');
     try {
       await loadStockMap(true);
@@ -6582,6 +6608,9 @@ async function submitCheckout(event) {
         }
       }
     } catch (e) { }
+
+    /* 新订单推送：单和明细都写进去了才发，失败不影响下单成功 */
+    notifyNewOrder({ id: row.id, order_no: row.order_no, status: 'pending', amount: total });
 
     closeModal();
     state.cart = {};
