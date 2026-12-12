@@ -1310,6 +1310,11 @@ tr.credit-detail > td{background:rgba(255,255,255,.025);padding:0 !important}
           <div class="table-wrap"><table class="table" id="creditTable"></table></div>
         </div>
       </section>
+      <!-- ---------- 客户档案（赊账并入这里） ---------- -->
+      <section class="view" id="view-customers">
+        <div id="customersBody"></div>
+      </section>
+
       <!-- ---------- 操作记录（审计日志） ---------- -->
       <section class="view" id="view-audit">
         <div class="card toolbar">
@@ -2210,6 +2215,53 @@ const EN = {
   "这单没有商品明细，无法再来一单": "This order has no item details to reorder",
   "以下商品没加进去（下架或没货）：{x}": "These items were not added (unavailable or out of stock): {x}",
   "库存不够，只加了一部分：{x}": "Not enough stock — only part added: {x}",
+  "客户档案": "Customers",
+  "客户资料、欠款、收款与发票": "Customer details, balances, payments and invoices",
+  "信用额度": "Credit limit",
+  "不设限": "No limit",
+  "超额度": "Over limit",
+  "正常": "OK",
+  "超额度客户": "Over-limit customers",
+  "欠款超过信用额度": "Owed more than the credit limit",
+  "按付款截止日判断": "By payment due date",
+  "新增客户": "New customer",
+  "编辑客户": "Edit customer",
+  "还没有客户档案": "No customers yet",
+  "点「新增客户」把常客资料、税号和信用额度录进来": "Tap New customer to record regulars, TIN and credit limits",
+  "共 {n} 位客户": "{n} customers",
+  "搜索客户": "Search customers",
+  "信用额度填 0 = 不设限。欠款超过额度，客户名单会标红提醒。": "Credit limit 0 = no limit. Customers owing over their limit are flagged red.",
+  "信用额度不能小于 0": "Credit limit cannot be below 0",
+  "客户已保存": "Customer saved",
+  "删除客户": "Delete customer",
+  "确定删除客户「{x}」吗？他的订单不会被删，只是解除关联。": "Delete customer “{x}”? Their orders stay, only the link is removed.",
+  "客户已删除": "Customer deleted",
+  "发票": "Invoice",
+  "收款金额": "Amount received",
+  "收款方式": "Method",
+  "收款日期": "Date received",
+  "参考号": "Reference",
+  "银行流水号 / 支票号": "Bank reference / cheque no.",
+  "现金": "Cash",
+  "银行转账": "Bank transfer",
+  "支票": "Cheque",
+  "线上付款": "Online payment",
+  "其他": "Other",
+  "收款金额要大于 0": "Amount must be greater than 0",
+  "收款不能超过未收金额": "Cannot exceed the outstanding amount",
+  "浏览器拦住了发票窗口，请允许弹窗后再试": "The browser blocked the invoice window — allow pop-ups and retry",
+  "取消原因": "Cancel reason",
+  "状态改成已取消时必填，例：客户临时改单 / 缺货": "Required when cancelling, e.g. customer changed mind / out of stock",
+  "请填写取消原因": "Please enter a cancel reason",
+  "原因": "Reason",
+  "公司地址": "Company address",
+  "注册号": "Reg. no.",
+  "公司邮箱": "Company email",
+  "发票页脚": "Invoice footer",
+  "例：付款请转入银行户口": "e.g. Please pay into our bank account",
+  "安全库存": "Safety stock",
+  "安全": "safety",
+  "{n} 库存低于安全线（剩 {s}，安全线 {k}）": "{n} below safety stock ({s} left, safety {k})",
 };
 
 /* 马来文（Bahasa Melayu）：覆盖登录、导航、订单、赊账、支持等主要界面；
@@ -2968,6 +3020,53 @@ const MS = {
   "这单没有商品明细，无法再来一单": "Pesanan ini tiada butiran item untuk dipesan semula",
   "以下商品没加进去（下架或没货）：{x}": "Item ini tidak ditambah (tidak tersedia atau kehabisan stok): {x}",
   "库存不够，只加了一部分：{x}": "Stok tidak cukup — hanya sebahagian ditambah: {x}",
+  "客户档案": "Pelanggan",
+  "客户资料、欠款、收款与发票": "Butiran pelanggan, baki, bayaran dan invois",
+  "信用额度": "Had kredit",
+  "不设限": "Tiada had",
+  "超额度": "Lebih had",
+  "正常": "OK",
+  "超额度客户": "Pelanggan lebih had",
+  "欠款超过信用额度": "Hutang melebihi had kredit",
+  "按付款截止日判断": "Ikut tarikh akhir bayaran",
+  "新增客户": "Pelanggan baharu",
+  "编辑客户": "Edit pelanggan",
+  "还没有客户档案": "Belum ada pelanggan",
+  "点「新增客户」把常客资料、税号和信用额度录进来": "Tekan Pelanggan baharu untuk rekod pelanggan tetap, TIN dan had kredit",
+  "共 {n} 位客户": "{n} pelanggan",
+  "搜索客户": "Cari pelanggan",
+  "信用额度填 0 = 不设限。欠款超过额度，客户名单会标红提醒。": "Had kredit 0 = tiada had. Pelanggan yang berhutang melebihi had ditanda merah.",
+  "信用额度不能小于 0": "Had kredit tidak boleh bawah 0",
+  "客户已保存": "Pelanggan disimpan",
+  "删除客户": "Padam pelanggan",
+  "确定删除客户「{x}」吗？他的订单不会被删，只是解除关联。": "Padam pelanggan “{x}”? Pesanannya kekal, hanya pautan dibuang.",
+  "客户已删除": "Pelanggan dipadam",
+  "发票": "Invois",
+  "收款金额": "Jumlah diterima",
+  "收款方式": "Kaedah",
+  "收款日期": "Tarikh diterima",
+  "参考号": "Rujukan",
+  "银行流水号 / 支票号": "Rujukan bank / no. cek",
+  "现金": "Tunai",
+  "银行转账": "Pindahan bank",
+  "支票": "Cek",
+  "线上付款": "Bayaran dalam talian",
+  "其他": "Lain-lain",
+  "收款金额要大于 0": "Jumlah mesti lebih daripada 0",
+  "收款不能超过未收金额": "Tidak boleh melebihi jumlah belum bayar",
+  "浏览器拦住了发票窗口，请允许弹窗后再试": "Pelayar menyekat tetingkap invois — benarkan pop-up dan cuba lagi",
+  "取消原因": "Sebab batal",
+  "状态改成已取消时必填，例：客户临时改单 / 缺货": "Wajib bila membatalkan, cth. pelanggan tukar fikiran / kehabisan stok",
+  "请填写取消原因": "Sila isi sebab batal",
+  "原因": "Sebab",
+  "公司地址": "Alamat syarikat",
+  "注册号": "No. pendaftaran",
+  "公司邮箱": "E-mel syarikat",
+  "发票页脚": "Nota kaki invois",
+  "例：付款请转入银行户口": "cth. Sila bayar ke akaun bank kami",
+  "安全库存": "Stok keselamatan",
+  "安全": "selamat",
+  "{n} 库存低于安全线（剩 {s}，安全线 {k}）": "{n} bawah stok keselamatan (tinggal {s}, selamat {k})",
 };
 /* 三种语言：中文 / English / Bahasa Melayu（BM 没翻译到的词回落到英文） */
 const DICTS = { en: EN, ms: MS };
@@ -3098,7 +3197,7 @@ const ICONS = {
 /* 版本号：每次改动并部署都改成当前时间（yyyy-MM-dd.HHmm，例 v2026-11-22.1740），
    登录页左下角会显示它（BUILD · xxxKB），用来区分线上新旧版。
    同一分钟内连续部署，就在后面加 -r2 / -r3 … */
-const BUILD = 'v2026-12-12.0004';
+const BUILD = 'v2026-12-12.0005';
 
 /* 订单状态推送：状态改成功后通知订阅用户。只发不等人，失败也绝不影响改状态 */
 const PUSH_URL = 'https://gclmvcazzeikjguukhhz.supabase.co/functions/v1/send-order-push';
@@ -3159,6 +3258,7 @@ const VIEW_META = {
   account:   { icon: 'users', title: '我的账户', sub: '订单、欠款与联系方式' },
   products:  { icon: 'box', title: '商品管理', sub: '上架商品、改价、传图' },
   audit:     { icon: 'audit', title: '操作记录', sub: '谁在什么时候改了什么' },
+  customers: { icon: 'users', title: '客户档案', sub: '客户资料、欠款、收款与发票' },
   dispatch:  { icon: 'truck', title: '派单', sub: '确认了的单排好队，照着拿货发货' },
   report:    { icon: 'chart', title: '销售报表', sub: '看卖了多少，导出给会计' },
   setup:     { icon: 'gear', title: '系统配置', sub: 'Supabase 连接状态与数据库初始化脚本' }
@@ -4071,12 +4171,12 @@ function navItems() {
   /* 顾客（顾客）登录后第一眼是菜单 */
   if (isCustomer()) return ['menu', 'account', 'orders', 'support'];
   /* 公司员工：订单 + 菜单 + 赊账 + 客服；商品/用户/设置仍只有管理员能进 */
-  if (isEmployee()) return ['orders', 'dispatch', 'menu', 'credit', 'support'];
+  if (isEmployee()) return ['orders', 'dispatch', 'menu', 'customers', 'support'];
 
   const list = ['dashboard'];
   /* 平台方（super_admin）不参与任何公司的订单，连入口都不给 */
   if (!isSuper()) list.push('orders', 'dispatch', 'menu');
-  if (isStaff() && !isSuper()) list.push('credit');
+  if (isAdmin()) list.push('customers');
   /* 平台方（super_admin）不看各公司商品，连入口都不给（同订单） */
   if (isAdmin()) list.push('report');
   if (isStaff() && !isSuper()) list.push('products');
@@ -4119,6 +4219,7 @@ function closeSidebar() {
 }
 
 async function switchView(id) {
+  if (id === 'credit') id = 'customers'; /* 赊账已并入客户档案 */
   if (!VIEW_META[id]) return;
   if ((id === 'companies' || id === 'users') && !isStaff()) return;
   if (id === 'companies' && !isSuper()) return;
@@ -4128,6 +4229,7 @@ async function switchView(id) {
   if (id === 'products' && isSuper()) return; // 平台方不看商品视图
   if (id === 'dispatch' && !(isAdmin() || isEmployee())) return;
   if (id === 'report' && !isAdmin()) return;
+  if (id === 'customers' && !(isAdmin() || isEmployee())) return;
 
   state.view = id;
   $$('.view').forEach(function (v) { v.classList.toggle('active', v.id === 'view-' + id); });
@@ -4152,6 +4254,7 @@ async function switchView(id) {
     credit: '<button class="btn ghost sm" type="button" data-act="credit-refresh">' + esc(t('刷新')) + '</button>',
     dispatch: '<button class="btn ghost sm" type="button" data-act="dispatch-refresh">' + esc(t('刷新')) + '</button>',
     report: '<button class="btn ghost sm" type="button" data-act="report-refresh">' + esc(t('刷新')) + '</button>',
+    customers: '<button class="btn ghost sm" type="button" data-act="customers-refresh">' + esc(t('刷新')) + '</button>',
     audit: '<button class="btn ghost sm" type="button" data-act="audit-refresh">' + esc(t('刷新')) + '</button>',
     account: '<button class="btn primary sm" type="button" data-goto="menu">+ ' + esc(t('去下单')) + '</button>',
     support: '',
@@ -4171,6 +4274,7 @@ async function switchView(id) {
     else if (id === 'credit') await loadCredit();
     else if (id === 'dispatch') await loadDispatch();
     else if (id === 'report') await loadReport();
+    else if (id === 'customers') await loadCustomersPage();
     else if (id === 'audit') await loadAudit(0);
     else if (id === 'account') await loadAccount();
     else if (id === 'support') renderSupport();
@@ -4292,6 +4396,16 @@ function openCompanyModal(company) {
           '<input class="input" name="contact" maxlength="30" value="' + esc(company ? company.contact : '') + '"></label>' +
         '<label class="field"><span>' + esc(t('电话')) + '</span>' +
           '<input class="input" name="phone" maxlength="40" value="' + esc(company ? company.phone : '') + '"></label>' +
+        '<label class="field span-2"><span>' + esc(t('公司地址')) + '</span>' +
+          '<input class="input" name="address" maxlength="200" value="' + esc(company ? (company.address || '') : '') + '"></label>' +
+        '<label class="field"><span>TIN</span>' +
+          '<input class="input" name="tin" maxlength="40" value="' + esc(company ? (company.tin || '') : '') + '"></label>' +
+        '<label class="field"><span>' + esc(t('注册号')) + '</span>' +
+          '<input class="input" name="reg_no" maxlength="40" value="' + esc(company ? (company.reg_no || '') : '') + '"></label>' +
+        '<label class="field"><span>' + esc(t('公司邮箱')) + '</span>' +
+          '<input class="input" name="email" maxlength="80" value="' + esc(company ? (company.email || '') : '') + '"></label>' +
+        '<label class="field"><span>' + esc(t('发票页脚')) + '</span>' +
+          '<input class="input" name="invoice_footer" maxlength="200" placeholder="' + esc(t('例：付款请转入银行户口')) + '" value="' + esc(company ? (company.invoice_footer || '') : '') + '"></label>' +
         '<label class="field span-2"><span>' + esc(t('默认货币')) + '</span>' +
           '<select class="select" name="currency">' +
             ['SGD', 'MYR'].map(function (c) {
@@ -4323,7 +4437,12 @@ async function saveCompany(event) {
     code: form.code.value.trim() || null,
     contact: form.contact.value.trim() || null,
     phone: form.phone.value.trim() || null,
-    status: form.status.value
+    status: form.status.value,
+    address: form.address ? (form.address.value.trim() || null) : null,
+    tin: form.tin ? (form.tin.value.trim() || null) : null,
+    reg_no: form.reg_no ? (form.reg_no.value.trim() || null) : null,
+    email: form.email ? (form.email.value.trim() || null) : null,
+    invoice_footer: form.invoice_footer ? (form.invoice_footer.value.trim() || null) : null
   };
 
   btn.disabled = true;
@@ -4560,7 +4679,10 @@ function renderDashboard(recent) {
           '<td>' + esc(o.product_name) + '</td>' +
           '<td class="num strong">' + money(o.amount, companyCurrency(o.company_id)) + '</td>' +
       '<td>' + payCell(o) + '</td>' +
-          '<td><span class="badge ' + s.cls + '">' + esc(t(s.label)) + '</span></td>' +
+          '<td><span class="badge ' + s.cls + '">' + esc(t(s.label)) + '</span>' +
+        (o.status === 'cancelled' && o.cancel_reason
+          ? '<div class="cell-sub overdue" title="' + esc(o.cancel_reason) + '">' + esc(t('原因')) + '：' + esc(o.cancel_reason) + '</div>'
+          : '') + '</td>' +
           '<td class="muted nowrap">' + fmtDate(o.ordered_at) + '</td></tr>';
       }).join('') + '</tbody>';
   }
@@ -4639,6 +4761,10 @@ function renderOrders() {
         ops.push('<button class="link" type="button" data-act="ship-order" data-id="' + o.id + '">' + esc(t('确认已发货')) + '</button>');
       }
       ops.push('<button class="link" type="button" data-act="edit-order" data-id="' + o.id + '">' + esc(t('编辑')) + '</button>');
+      if (o.status !== 'cancelled' && orderOwed(o) > 0) {
+        ops.push('<button class="link" type="button" data-act="record-pay" data-id="' + o.id + '">' + esc(t('登记收款')) + '</button>');
+      }
+      ops.push('<button class="link" type="button" data-act="invoice" data-id="' + o.id + '">' + esc(t('发票')) + '</button>');
       ops.push('<button class="link danger" type="button" data-act="del-order" data-id="' + o.id + '">' + esc(t('删除')) + '</button>');
     } else if (isCustomer()) {
       ops.push('<button class="link" type="button" data-act="reorder" data-id="' + o.id + '">' + esc(t('再来一单')) + '</button>');
@@ -4646,9 +4772,10 @@ function renderOrders() {
       if (state.me.can_update_orders && o.status !== 'cancelled') {
         ops.push('<button class="link" type="button" data-act="emp-status" data-id="' + o.id + '">' + esc(t('改状态')) + '</button>');
       }
-      if (state.me.can_record_payment && o.status !== 'cancelled') {
-        ops.push('<button class="link" type="button" data-act="emp-pay" data-id="' + o.id + '">' + esc(t('登记收款')) + '</button>');
+      if (state.me.can_record_payment && o.status !== 'cancelled' && orderOwed(o) > 0) {
+        ops.push('<button class="link" type="button" data-act="record-pay" data-id="' + o.id + '">' + esc(t('登记收款')) + '</button>');
       }
+      ops.push('<button class="link" type="button" data-act="invoice" data-id="' + o.id + '">' + esc(t('发票')) + '</button>');
     }
     return '<tr>' +
       '<td class="mono muted nowrap" style="font-size:11.5px">' + esc(o.order_no || '—') + '</td>' +
@@ -4752,6 +4879,8 @@ function openOrderModal(order, items, itemsFailed) {
         companyField +
         '<label class="field span-2"><span>' + esc(t('备注')) + '</span>' +
           '<textarea class="textarea" name="remark" rows="2" maxlength="300" placeholder="' + esc(t('选填')) + '">' + esc(order ? order.remark : '') + '</textarea></label>' +
+        '<label class="field span-2"><span>' + esc(t('取消原因')) + '</span>' +
+          '<input class="input" name="cancel_reason" maxlength="120" placeholder="' + esc(t('状态改成已取消时必填，例：客户临时改单 / 缺货')) + '" value="' + esc(order && order.cancel_reason ? order.cancel_reason : '') + '"></label>' +
       '</div>' +
       '<div class="form-error"></div>' +
       '<div class="form-actions">' +
@@ -5099,6 +5228,10 @@ async function saveOrder(event) {
 
   const companyId = isSuper() ? form.company_id.value : myCompanyId();
   if (!companyId) { errBox.textContent = t('请选择公司'); return; }
+  const cancelReason = form.cancel_reason ? form.cancel_reason.value.trim() : '';
+  if (form.status && form.status.value === 'cancelled' && !cancelReason) {
+    errBox.textContent = t('请填写取消原因'); return;
+  }
 
   /* D24：库存检查：逐行查，不够就弹三选一，老板决定（改成取消的订单不涉及库存，直接放行） */
   const toCancelled = form.status && form.status.value === 'cancelled';
@@ -5180,8 +5313,15 @@ async function saveOrder(event) {
     due_at: form.due_at.value ? form.due_at.value : null,
     status: form.status.value,
     ordered_at: form.ordered_at.value ? new Date(form.ordered_at.value).toISOString() : new Date().toISOString(),
-    remark: form.remark.value.trim() || null
+    remark: form.remark.value.trim() || null,
+    cancel_reason: form.status.value === 'cancelled' ? cancelReason : null
   };
+  /* 客户档案关联：名单里有同名客户就挂上（没有也不拦） */
+  const linkedCust = (state.customers || []).filter(function (c) {
+    return c.company_id === companyId &&
+      String(c.name || '').trim().toLowerCase() === customerName.toLowerCase();
+  })[0];
+  if (linkedCust) payload.customer_id = linkedCust.id;
   /* 编辑时不带 company_id / user_id：订单归属保持不变 */
   if (!id) { payload.company_id = companyId; payload.user_id = state.me.id; }
 
@@ -6756,7 +6896,7 @@ async function loadProducts() {
   } catch (e) { /* 没这个函数就先跳过 */ }
 
   renderProducts();
-  const lowN = state.products.filter(function (p) { return p.stock !== null && p.stock !== undefined && Number(p.stock) <= 5; }).length;
+  const lowN = state.products.filter(function (p) { return p.stock !== null && p.stock !== undefined && Number(p.stock) <= Math.max(5, Number(p.safety_stock) || 0); }).length;
   if (lowN && !state.lowToastShown) { state.lowToastShown = true; toast(tf('{n} 个商品库存不足 5', { n: lowN }), 'warn'); }
 }
 
@@ -6813,7 +6953,7 @@ function renderProducts() {
   const cur = (state.company && state.company.currency) || 'SGD';
   $('#pCount').textContent = tf('共 {n} 个', { n: list.length });
   const LOW = 5;
-  const lowList = list.filter(function (p) { return p.stock !== null && p.stock !== undefined && Number(p.stock) <= LOW; });
+  const lowList = list.filter(function (p) { return p.stock !== null && p.stock !== undefined && Number(p.stock) <= Math.max(LOW, Number(p.safety_stock) || 0); });
   if ($('#pLow')) {
     $('#pLow').hidden = !lowList.length;
     $('#pLow').textContent = tf('{n} 个低库存', { n: lowList.length });
@@ -6846,8 +6986,8 @@ function renderProducts() {
         ? '<span class="muted">—</span>'
         : (Number(p.stock) <= 0
             ? '<span class="low-stock">' + esc(t('缺货')) + '</span>'
-            : (Number(p.stock) <= 5
-                ? '<span class="low-stock">' + num(p.stock) + '</span>'
+            : (Number(p.stock) <= Math.max(5, Number(p.safety_stock) || 0)
+                ? '<span class="low-stock">' + num(p.stock) + (Number(p.safety_stock) > 0 ? ' / ' + esc(t('安全')) + ' ' + num(p.safety_stock) : '') + '</span>'
                 : num(p.stock)))) + '</td>' +
       '<td class="num muted">' + (function () {
         const s = state.stockStats[p.id];
@@ -6984,6 +7124,8 @@ function openProductModal(p) {
           '<input class="input" name="shelf_life_days" type="number" min="0" step="1" value="' + esc(editing && p.shelf_life_days ? p.shelf_life_days : '') + '"></label>' +
         '<label class="field"><span>' + esc(t('库存')) + '</span>' +
           '<input class="input" name="stock" type="number" min="0" step="1" value="' + esc(editing && p.stock !== null && p.stock !== undefined ? p.stock : '') + '"></label>' +
+        '<label class="field"><span>' + esc(t('安全库存')) + '</span>' +
+          '<input class="input" name="safety_stock" type="number" min="0" step="1" value="' + esc(editing && p.safety_stock !== null && p.safety_stock !== undefined ? p.safety_stock : 0) + '"></label>' +
         '<label class="field"><span>' + esc(t('上架状态')) + '</span>' +
           '<select class="select" name="is_active">' +
             '<option value="true"' + (!editing || p.is_active ? ' selected' : '') + '>' + esc(t('已上架')) + '</option>' +
@@ -7094,6 +7236,7 @@ async function saveProduct(event) {
     desc_en: (form.desc_en && form.desc_en.value.trim()) || null,
     desc_ms: (form.desc_ms && form.desc_ms.value.trim()) || null,
     stock: stockVal,
+    safety_stock: Math.max(0, Number(form.safety_stock && form.safety_stock.value) || 0),
     shelf_life_days: shelfVal,
     image_url: form.image_url.value || null,
     is_active: form.is_active.value === 'true'
@@ -7644,6 +7787,357 @@ async function reorderOrder(id) {
     if (partial.length) parts.push(tf('库存不够，只加了一部分：{x}', { x: partial.join('、') }));
     alertBox(t('再来一单'), parts.join('；'));
   }
+}
+
+
+/* ----------------------------------------------------------------------------
+ * 14.13 客户档案 / 收款记录 / 发票 / 安全库存（Stage 1）
+ * 赊账入口并入客户档案：一个画面看客户资料、欠款、收款、发票。
+ * -------------------------------------------------------------------------- */
+state.customers = [];
+state.customerOwedOrders = [];
+state.customerQ = '';
+
+function customerOwed(c) {
+  const nameKey = String(c.name || '').trim().toLowerCase();
+  return round2((state.customerOwedOrders || []).reduce(function (s, o) {
+    const mine = o.customer_id ? o.customer_id === c.id
+      : String(o.customer_name || '').trim().toLowerCase() === nameKey;
+    return mine ? s + orderOwed(o) : s;
+  }, 0));
+}
+
+async function loadCustomersPage() {
+  if (!sb || !state.me || isSuper() || isCustomer()) return;
+  setBusy(true);
+  try {
+    const res = await sb.from('customers').select('*')
+      .eq('company_id', myCompanyId())
+      .order('name', { ascending: true });
+    if (res.error) throw res.error;
+    state.customers = res.data || [];
+    const ores = await sb.from('orders').select('*')
+      .eq('company_id', myCompanyId())
+      .neq('payment_status', 'paid')
+      .neq('status', 'cancelled')
+      .order('ordered_at', { ascending: true })
+      .limit(2000);
+    if (ores.error) throw ores.error;
+    state.customerOwedOrders = (ores.data || []).filter(function (o) { return orderOwed(o) > 0; });
+  } finally { setBusy(false); }
+  renderCustomersPage();
+}
+
+function renderCustomersPage() {
+  const box = $('#customersBody');
+  if (!box) return;
+  const cur = (state.company && state.company.currency) || 'SGD';
+  const q = String(state.customerQ || '').trim().toLowerCase();
+  const list = (state.customers || []).filter(function (c) {
+    if (!q) return true;
+    return (String(c.name || '') + ' ' + String(c.phone || '') + ' ' + String(c.tin || '')).toLowerCase().indexOf(q) >= 0;
+  });
+  const totalOwed = round2((state.customerOwedOrders || []).reduce(function (s, o) { return s + orderOwed(o); }, 0));
+  const overdueOwed = round2((state.customerOwedOrders || []).filter(isOverdue)
+    .reduce(function (s, o) { return s + orderOwed(o); }, 0));
+  const overLimit = (state.customers || []).filter(function (c) {
+    return Number(c.credit_limit) > 0 && customerOwed(c) > Number(c.credit_limit);
+  }).length;
+
+  const custRows = list.map(function (c) {
+    const owed = customerOwed(c);
+    const limit = Number(c.credit_limit) || 0;
+    const over = limit > 0 && owed > limit;
+    return '<tr>' +
+      '<td><div class="cell-main">' + esc(c.name) + '</div>' +
+        (c.phone ? '<div class="cell-sub">' + esc(c.phone) + '</div>' : '') +
+        (c.tin ? '<div class="cell-sub">TIN ' + esc(c.tin) + '</div>' : '') + '</td>' +
+      '<td class="num">' + (limit > 0 ? money(limit, cur) : esc(t('不设限'))) + '</td>' +
+      '<td class="num ' + (owed > 0 ? 'strong' : 'muted') + '">' + money(owed, cur) + '</td>' +
+      '<td>' + (over
+        ? '<span class="badge danger">' + esc(t('超额度')) + '</span>'
+        : '<span class="badge ok">' + esc(t('正常')) + '</span>') + '</td>' +
+      '<td class="ops">' + (isAdmin()
+        ? '<button class="link" type="button" data-act="customer-edit" data-id="' + c.id + '">' + esc(t('编辑')) + '</button>' +
+          '<button class="link danger" type="button" data-act="customer-del" data-id="' + c.id + '">' + esc(t('删除')) + '</button>'
+        : '<span class="muted">—</span>') + '</td></tr>';
+  }).join('');
+
+  const canPay = isAdmin() || (isEmployee() && !!(state.me && state.me.can_record_payment));
+  const owedRows = (state.customerOwedOrders || []).slice(0, 50).map(function (o) {
+    return '<tr>' +
+      '<td class="mono muted">' + esc(o.order_no || '—') + '</td>' +
+      '<td>' + esc(o.customer_name || '—') + '</td>' +
+      '<td class="muted nowrap">' + esc(fmtDate(o.ordered_at)) + '</td>' +
+      '<td class="' + (isOverdue(o) ? 'overdue' : 'muted') + ' nowrap">' + (o.due_at ? fmtDate(o.due_at, false) : '—') + '</td>' +
+      '<td class="num strong">' + money(orderOwed(o), companyCurrency(o.company_id)) + '</td>' +
+      '<td class="ops">' +
+        (canPay ? '<button class="link" type="button" data-act="record-pay" data-id="' + o.id + '">' + esc(t('登记收款')) + '</button>' : '') +
+        '<button class="link" type="button" data-act="invoice" data-id="' + o.id + '">' + esc(t('发票')) + '</button>' +
+      '</td></tr>';
+  }).join('');
+
+  box.innerHTML =
+    '<div class="stat-grid">' +
+      '<div class="stat ok"><div class="stat-label">' + esc(t('未收货款')) + '</div><div class="stat-value">' + money(totalOwed, cur) + '</div>' +
+        '<div class="stat-foot">' + esc(tf('{n} 位客户', { n: (state.customers || []).length })) + '</div></div>' +
+      '<div class="stat warn"><div class="stat-label">' + esc(t('其中逾期')) + '</div><div class="stat-value">' + money(overdueOwed, cur) + '</div>' +
+        '<div class="stat-foot">' + esc(t('按付款截止日判断')) + '</div></div>' +
+      '<div class="stat info"><div class="stat-label">' + esc(t('超额度客户')) + '</div><div class="stat-value">' + overLimit + '</div>' +
+        '<div class="stat-foot">' + esc(t('欠款超过信用额度')) + '</div></div>' +
+    '</div>' +
+    '<div class="card toolbar">' +
+      '<input class="input tb-q" id="customerSearch" placeholder="' + esc(t('搜索客户')) + '" autocomplete="off" value="' + esc(state.customerQ || '') + '">' +
+      (isAdmin() ? '<button class="btn primary sm" type="button" data-act="customer-new" style="margin-left:auto">+ ' + esc(t('新增客户')) + '</button>' : '') +
+    '</div>' +
+    '<div class="card"><div class="card-head"><h3>' + esc(t('客户档案')) + ' ' +
+      '<span class="muted sm-text">' + esc(tf('共 {n} 位客户', { n: list.length })) + '</span></h3></div>' +
+      (list.length
+        ? '<div class="table-wrap"><table class="table"><thead><tr><th>' + esc(t('客户')) + '</th>' +
+          '<th class="num">' + esc(t('信用额度')) + '</th><th class="num">' + esc(t('未收金额')) + '</th>' +
+          '<th>' + esc(t('状态')) + '</th><th class="ops">' + esc(t('操作')) + '</th></tr></thead>' +
+          '<tbody>' + custRows + '</tbody></table></div>'
+        : '<div class="empty" style="padding:30px 16px"><b>' + esc(t('还没有客户档案')) + '</b>' +
+          esc(t('点「新增客户」把常客资料、税号和信用额度录进来')) + '</div>') +
+    '</div>' +
+    '<div class="card"><div class="card-head"><h3>' + esc(t('未结清的订单')) + '</h3>' +
+      '<span class="muted sm-text">' + esc(tf('共 {n} 笔', { n: (state.customerOwedOrders || []).length })) + '</span></div>' +
+      ((state.customerOwedOrders || []).length
+        ? '<div class="table-wrap"><table class="table"><thead><tr><th>' + esc(t('订单号')) + '</th><th>' + esc(t('客户')) + '</th>' +
+          '<th>' + esc(t('下单时间')) + '</th><th>' + esc(t('付款截止')) + '</th><th class="num">' + esc(t('未收')) + '</th>' +
+          '<th class="ops">' + esc(t('操作')) + '</th></tr></thead><tbody>' + owedRows + '</tbody></table></div>'
+        : '<div class="empty" style="padding:22px 16px"><b>' + esc(t('没有未收货款')) + '</b></div>') +
+    '</div>';
+}
+
+function openCustomerModal(c) {
+  const editing = !!c;
+  openModal(t(editing ? '编辑客户' : '新增客户'),
+    '<form id="customerForm" data-id="' + (c ? c.id : '') + '" novalidate>' +
+      '<div class="form-grid">' +
+        '<label class="field span-2"><span>' + esc(t('客户姓名')) + '<em>*</em></span>' +
+          '<input class="input" name="name" required maxlength="80" value="' + esc(c ? c.name : '') + '"></label>' +
+        '<label class="field"><span>' + esc(t('电话')) + '</span>' +
+          '<input class="input" name="phone" maxlength="40" value="' + esc(c ? (c.phone || '') : '') + '"></label>' +
+        '<label class="field"><span>' + esc(t('邮箱')) + '</span>' +
+          '<input class="input" name="email" maxlength="80" value="' + esc(c ? (c.email || '') : '') + '"></label>' +
+        '<label class="field span-2"><span>' + esc(t('地址')) + '</span>' +
+          '<input class="input" name="address" maxlength="200" value="' + esc(c ? (c.address || '') : '') + '"></label>' +
+        '<label class="field"><span>TIN</span>' +
+          '<input class="input" name="tin" maxlength="40" value="' + esc(c ? (c.tin || '') : '') + '"></label>' +
+        '<label class="field"><span>' + esc(t('信用额度')) + '</span>' +
+          '<input class="input" name="credit_limit" type="number" min="0" step="0.01" value="' +
+            esc(c ? Number(c.credit_limit || 0).toFixed(2) : '0.00') + '"></label>' +
+        '<label class="field span-2"><span>' + esc(t('备注')) + '</span>' +
+          '<textarea class="textarea" name="notes" rows="2" maxlength="300">' + esc(c ? (c.notes || '') : '') + '</textarea></label>' +
+      '</div>' +
+      '<p class="hint">' + esc(t('信用额度填 0 = 不设限。欠款超过额度，客户名单会标红提醒。')) + '</p>' +
+      '<div class="form-error"></div>' +
+      '<div class="form-actions">' +
+        '<button class="btn ghost" type="button" data-close>' + esc(t('取消')) + '</button>' +
+        '<button class="btn primary" type="submit">' + esc(t('保存')) + '</button>' +
+      '</div></form>');
+  $('#customerForm').addEventListener('submit', saveCustomer);
+}
+
+async function saveCustomer(event) {
+  event.preventDefault();
+  const form = event.target;
+  const errBox = form.querySelector('.form-error');
+  const btn = form.querySelector('[type=submit]');
+  errBox.textContent = '';
+  const name = form.querySelector('[name=name]').value.trim();
+  if (!name) { errBox.textContent = t('请填写客户姓名'); return; }
+  const limit = Number(form.querySelector('[name=credit_limit]').value) || 0;
+  if (limit < 0) { errBox.textContent = t('信用额度不能小于 0'); return; }
+  const payload = {
+    company_id: myCompanyId(),
+    name: name,
+    phone: form.querySelector('[name=phone]').value.trim() || null,
+    email: form.querySelector('[name=email]').value.trim() || null,
+    address: form.querySelector('[name=address]').value.trim() || null,
+    tin: form.querySelector('[name=tin]').value.trim() || null,
+    credit_limit: round2(limit),
+    notes: form.querySelector('[name=notes]').value.trim() || null
+  };
+  const id = form.dataset.id || '';
+  btn.disabled = true; btn.textContent = t('保存中…');
+  try {
+    const res = id
+      ? await sb.from('customers').update(payload).eq('id', id)
+      : await sb.from('customers').insert(payload);
+    if (res.error) throw res.error;
+    closeModal();
+    toast(t('客户已保存'), 'ok');
+    await loadCustomersPage();
+  } catch (e) { errBox.textContent = errMsg(e); }
+  finally { btn.disabled = false; btn.textContent = t('保存'); }
+}
+
+async function deleteCustomer(id) {
+  const c = (state.customers || []).filter(function (x) { return x.id === id; })[0];
+  if (!c) return;
+  const ok = await confirmAction({
+    title: t('删除客户'),
+    text: tf('确定删除客户「{x}」吗？他的订单不会被删，只是解除关联。', { x: c.name }),
+    okText: t('删除'), danger: true
+  });
+  if (!ok) return;
+  setBusy(true);
+  let res;
+  try { res = await sb.from('customers').delete().eq('id', id); }
+  finally { setBusy(false); }
+  if (res && res.error) { toast(errMsg(res.error), 'error'); return; }
+  toast(t('客户已删除'), 'ok');
+  loadCustomersPage().catch(function () { /* 忽略 */ });
+}
+
+/* ---------------- 登记收款（走 record_payment RPC） ---------------- */
+function findOrderAnywhere(id) {
+  const pools = [state.orders && state.orders.rows, state.customerOwedOrders,
+    state.dispatch && state.dispatch.rows, state.myOrders, state.report && state.report.rows];
+  for (const pool of pools) {
+    const hit = (pool || []).filter(function (o) { return o.id === id; })[0];
+    if (hit) return hit;
+  }
+  return null;
+}
+
+function openRecordPayment(id) {
+  const o = findOrderAnywhere(id);
+  if (!o) return;
+  const cur = companyCurrency(o.company_id);
+  const owed = orderOwed(o);
+  const methods = [['cash', '现金'], ['bank', '银行转账'], ['cheque', '支票'], ['online', '线上付款'], ['other', '其他']];
+  openModal(t('登记收款'),
+    '<form id="recordPayForm" data-id="' + o.id + '" novalidate>' +
+      '<p class="hint" style="margin-top:0">' + esc(o.order_no || '') + ' · ' + esc(o.customer_name || '') +
+        ' · ' + esc(t('未收')) + ' <b>' + money(owed, cur) + '</b></p>' +
+      '<div class="form-grid">' +
+        '<label class="field"><span>' + esc(t('收款金额')) + ' (' + esc(curSymbol(cur)) + ')<em>*</em></span>' +
+          '<input class="input" name="amount" type="number" min="0" step="0.01" required value="' + owed.toFixed(2) + '"></label>' +
+        '<label class="field"><span>' + esc(t('收款方式')) + '</span>' +
+          '<select class="select" name="method">' +
+            methods.map(function (m) { return '<option value="' + m[0] + '">' + esc(t(m[1])) + '</option>'; }).join('') +
+          '</select></label>' +
+        '<label class="field"><span>' + esc(t('收款日期')) + '</span>' +
+          '<input class="input" name="paid_at" type="date" value="' + todayStr() + '"></label>' +
+        '<label class="field"><span>' + esc(t('参考号')) + '</span>' +
+          '<input class="input" name="reference" maxlength="60" placeholder="' + esc(t('银行流水号 / 支票号')) + '"></label>' +
+        '<label class="field span-2"><span>' + esc(t('备注')) + '</span>' +
+          '<input class="input" name="note" maxlength="200"></label>' +
+      '</div>' +
+      '<div class="form-error"></div>' +
+      '<div class="form-actions">' +
+        '<button class="btn ghost" type="button" data-close>' + esc(t('取消')) + '</button>' +
+        '<button class="btn primary" type="submit">' + esc(t('保存')) + '</button>' +
+      '</div></form>');
+  $('#recordPayForm').addEventListener('submit', async function (ev) {
+    ev.preventDefault();
+    const f = ev.target;
+    const err = f.querySelector('.form-error');
+    const btn = f.querySelector('[type=submit]');
+    err.textContent = '';
+    const amount = round2(Number(f.querySelector('[name=amount]').value) || 0);
+    if (amount <= 0) { err.textContent = t('收款金额要大于 0'); return; }
+    if (amount > owed + 0.001) { err.textContent = t('收款不能超过未收金额'); return; }
+    btn.disabled = true; btn.textContent = t('保存中…');
+    try {
+      const res = await sb.rpc('record_payment', {
+        p_order: o.id,
+        p_amount: amount,
+        p_method: f.querySelector('[name=method]').value,
+        p_paid_at: f.querySelector('[name=paid_at]').value || todayStr(),
+        p_reference: f.querySelector('[name=reference]').value.trim() || null,
+        p_note: f.querySelector('[name=note]').value.trim() || null
+      });
+      if (res.error) throw res.error;
+      closeModal();
+      toast(t('已登记收款'), 'ok');
+      if (state.view === 'customers') await loadCustomersPage();
+      else if (state.view === 'orders') await loadOrders(state.orders.page);
+      else if (state.view === 'dispatch') await loadDispatch();
+    } catch (e) { err.textContent = errMsg(e); }
+    finally { btn.disabled = false; btn.textContent = t('保存'); }
+  });
+}
+
+/* ---------------- 发票打印 ---------------- */
+function invoiceNumber(o) { return 'INV-' + (o.order_no || String(o.id || '').slice(0, 8)); }
+
+function invoiceHtml(o, items, cust, comp) {
+  const cur = companyCurrency(o.company_id);
+  const rows = (items && items.length ? items : [{
+    product_name: o.product_name, quantity: o.quantity,
+    price: o.quantity ? round2(o.amount / o.quantity) : o.amount, amount: o.amount
+  }]).map(function (it) {
+    return '<tr><td>' + esc(it.product_name) + '</td><td class="n">' + num(it.quantity) + '</td>' +
+      '<td class="n">' + money(it.price, cur) + '</td><td class="n">' + money(it.amount, cur) + '</td></tr>';
+  }).join('');
+  const cancelled = o.status === 'cancelled';
+  return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + esc(invoiceNumber(o)) + '</title>' +
+    '<style>body{font-family:Arial,Helvetica,sans-serif;color:#111;margin:36px;font-size:14px}' +
+    'h1{font-size:22px;margin:0 0 4px}.muted{color:#555}.row{display:flex;justify-content:space-between;gap:24px}' +
+    'table{width:100%;border-collapse:collapse;margin:20px 0}th,td{border-bottom:1px solid #ddd;padding:8px;text-align:left}' +
+    '.n{text-align:right}.tot{margin-left:auto;width:260px}.tot div{display:flex;justify-content:space-between;padding:4px 0}' +
+    '.stamp{display:inline-block;border:3px solid #c00;color:#c00;font-weight:800;padding:4px 14px;transform:rotate(-8deg);font-size:20px}' +
+    '@media print{body{margin:12mm}}</style></head><body>' +
+    '<div class="row"><div><h1>' + esc(comp.name || '') + '</h1>' +
+      (comp.address ? '<div class="muted">' + esc(comp.address) + '</div>' : '') +
+      (comp.tin ? '<div class="muted">TIN: ' + esc(comp.tin) + '</div>' : '') +
+      (comp.reg_no ? '<div class="muted">Reg No: ' + esc(comp.reg_no) + '</div>' : '') +
+      (comp.email ? '<div class="muted">' + esc(comp.email) + '</div>' : '') +
+      (comp.phone ? '<div class="muted">' + esc(comp.phone) + '</div>' : '') +
+    '</div><div style="text-align:right"><h1>INVOICE</h1>' +
+      '<div><b>No:</b> ' + esc(invoiceNumber(o)) + '</div>' +
+      '<div><b>Order:</b> ' + esc(o.order_no || '') + '</div>' +
+      '<div><b>Date:</b> ' + esc(fmtDate(o.ordered_at, false)) + '</div>' +
+      (o.due_at ? '<div><b>Due:</b> ' + esc(String(o.due_at).slice(0, 10)) + '</div>' : '') +
+    '</div></div>' +
+    '<div style="margin-top:22px"><div class="muted">Bill To</div><b>' + esc(o.customer_name || '') + '</b>' +
+      (cust && cust.address ? '<div>' + esc(cust.address) + '</div>' : '') +
+      (cust && cust.tin ? '<div>TIN: ' + esc(cust.tin) + '</div>' : '') +
+      (o.customer_phone ? '<div>' + esc(o.customer_phone) + '</div>' : '') +
+    '</div>' +
+    (cancelled ? '<div style="margin:16px 0"><span class="stamp">CANCELLED</span>' +
+      (o.cancel_reason ? '<div class="muted" style="margin-top:8px">' + esc(o.cancel_reason) + '</div>' : '') + '</div>' : '') +
+    '<table><thead><tr><th>Item</th><th class="n">Qty</th><th class="n">Unit Price</th><th class="n">Amount</th></tr></thead>' +
+    '<tbody>' + rows + '</tbody></table>' +
+    '<div class="tot">' +
+      '<div><span>Total</span><b>' + money(o.amount, cur) + '</b></div>' +
+      '<div><span>Paid</span><span>' + money(o.paid_amount || 0, cur) + '</span></div>' +
+      '<div style="border-top:1px solid #999"><span>Balance Due</span><b>' + money(orderOwed(o), cur) + '</b></div>' +
+    '</div>' +
+    (comp.invoice_footer ? '<div class="muted" style="margin-top:28px">' + esc(comp.invoice_footer) + '</div>' : '') +
+    '</body></html>';
+}
+
+async function openInvoice(id) {
+  const o = findOrderAnywhere(id);
+  if (!o) return;
+  setBusy(true);
+  let items = [], cust = null, comp = state.company || {};
+  try {
+    const ir = await sb.from('order_items')
+      .select('product_name,quantity,price,amount').eq('order_id', o.id);
+    if (!ir.error) items = ir.data || [];
+    if (o.customer_id) {
+      const cr = await sb.from('customers').select('*').eq('id', o.customer_id).limit(1);
+      if (!cr.error && cr.data && cr.data[0]) cust = cr.data[0];
+    }
+    if (!comp || comp.id !== o.company_id || comp.tin === undefined) {
+      const cor = await sb.from('companies').select('*').eq('id', o.company_id).limit(1);
+      if (!cor.error && cor.data && cor.data[0]) comp = cor.data[0];
+    }
+  } catch (e) { /* 明细读不到也照样开发票，用订单摘要 */ }
+  setBusy(false);
+  const w = window.open('', '_blank');
+  if (!w) { toast(t('浏览器拦住了发票窗口，请允许弹窗后再试'), 'warn'); return; }
+  w.document.open();
+  w.document.write(invoiceHtml(o, items, cust, comp));
+  w.document.close();
+  w.focus();
+  setTimeout(function () { try { w.print(); } catch (e) { /* 用户自己按打印 */ } }, 350);
 }
 
 /* ----------------------------------------------------------------------------
@@ -8205,7 +8699,7 @@ async function loadStockMap(force) {
   if (!sb || !state.me || isSuper()) return;
   if (state.stockMap.__loaded && !force) return;
   try {
-    const res = await sb.from('products').select('id,name,stock,unit').eq('company_id', myCompanyId()).limit(500);
+    const res = await sb.from('products').select('id,name,stock,unit,safety_stock').eq('company_id', myCompanyId()).limit(500);
     if (res.error) return;
     const m = {};
     (res.data || []).forEach(function (p) { m[String(p.name || '').trim().toLowerCase()] = p; });
@@ -8257,6 +8751,9 @@ async function stockBellItems() {
       if (p.stock === null || p.stock === undefined) return;
       const s = Number(p.stock) || 0;
       if (s <= 0) list.push({ kind: 'stock', title: tf('{n} 缺货了', { n: p.name }), at: new Date().toISOString(), productId: p.id, unread: true, orderId: '' });
+      else if (Number(p.safety_stock) > 0 && s <= Number(p.safety_stock)) {
+        list.push({ kind: 'stock', title: tf('{n} 库存低于安全线（剩 {s}，安全线 {k}）', { n: p.name, s: s, k: Number(p.safety_stock) }), at: new Date().toISOString(), productId: p.id, unread: true, orderId: '' });
+      }
     });
     return list;
   } catch (e) { return []; }
@@ -8967,6 +9464,12 @@ function bindEvents() {
       }
       case 'report-export': exportReportCsv(); break;
       case 'reorder': reorderOrder(id); break;
+      case 'customers-refresh': loadCustomersPage().catch(function (e) { toast(errMsg(e), 'error'); }); break;
+      case 'customer-new': openCustomerModal(null); break;
+      case 'customer-edit': openCustomerModal((state.customers || []).filter(function (x) { return x.id === id; })[0]); break;
+      case 'customer-del': deleteCustomer(id); break;
+      case 'record-pay': openRecordPayment(id); break;
+      case 'invoice': openInvoice(id); break;
       case 'credit-refresh': loadCredit().catch(function (e) { toast(errMsg(e), 'error'); }); break;
       case 'credit-open': state.creditOpen[el.dataset.key] = !state.creditOpen[el.dataset.key]; renderCredit(); break;
       case 'credit-remind': creditRemind(el.dataset.key); break;
@@ -9016,6 +9519,7 @@ function bindEvents() {
         loadOrders(0).catch(function (e) { toast(errMsg(e), 'error'); });
       }, 320);
     } else if (el.id === 'fuser') { state.userQ = el.value; renderUsers(); }
+    else if (el.id === 'customerSearch') { state.customerQ = el.value; renderCustomersPage(); const cs = document.getElementById('customerSearch'); if (cs) { cs.focus(); cs.setSelectionRange(cs.value.length, cs.value.length); } }
     else if (el.id === 'fcompany-search') { state.companyQ = el.value; renderCompanies(); }
   });
 
