@@ -882,6 +882,19 @@ tr.credit-detail > td{background:rgba(255,255,255,.025);padding:0 !important}
 }
 
 /* ===== 浮动标签：全部输入框（空时标签在框内，聚焦/有内容时浮到上边框） ===== */
+
+/* 派单板 / 报表 */
+.disp-tabs{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.disp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.disp-card{padding:16px;display:flex;flex-direction:column;gap:8px}
+.disp-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.disp-cust{font-size:17px;font-weight:800}
+.disp-items{border-top:1px dashed rgba(255,255,255,.12);border-bottom:1px dashed rgba(255,255,255,.12);padding:8px 0;display:flex;flex-direction:column;gap:5px}
+.disp-line{display:flex;justify-content:space-between;gap:10px;font-size:15px}
+.disp-foot{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.disp-btn{padding:13px;font-size:16px;font-weight:800;margin-top:2px}
+.report-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.report-date{margin:0;min-width:150px}
 .fl-wrap{position:relative;display:block;min-width:0}
 .fl-label{position:absolute;left:10px;top:20px;z-index:3;max-width:calc(100% - 58px);padding:0 5px;background:transparent;font-size:13.5px;font-weight:500;line-height:1.2;color:#5d6a86;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;transform:translateY(-50%);transform-origin:left center;transition:top .18s ease,transform .18s ease,color .18s ease,background-color .18s ease}
 .fl-label em{color:var(--brand);font-style:normal;margin-left:2px}
@@ -1197,6 +1210,16 @@ tr.credit-detail > td{background:rgba(255,255,255,.025);padding:0 !important}
           <div class="table-wrap"><table class="table" id="ordersTable"></table></div>
           <div class="pager" id="ordersPager"></div>
         </div>
+      </section>
+
+      <!-- ---------- 派单板 ---------- -->
+      <section class="view" id="view-dispatch">
+        <div id="dispatchBody"></div>
+      </section>
+
+      <!-- ---------- 销售报表 ---------- -->
+      <section class="view" id="view-report">
+        <div id="reportBody"></div>
       </section>
 
       <!-- ---------- 用户管理 ---------- -->
@@ -2154,6 +2177,39 @@ const EN = {
   "<b>公司员工</b>：看本公司全部订单、代客户下单、看客户欠款；改状态/收款按邀请时勾选的权限。": "<b>Employee</b>: views all company orders, places orders for customers, sees customer balances; status/payment rights follow what was ticked when inviting.",
   "展开": "Expand",
   "没有邀请码不能注册，请向公司管理员索取邀请码": "An invite code is required — ask your company admin for one",
+  "派单": "Dispatch",
+  "确认了的单排好队，照着拿货发货": "Confirmed orders queued up — pick and ship",
+  "销售报表": "Sales report",
+  "看卖了多少，导出给会计": "See what sold, export for your accountant",
+  "发货": "Ship",
+  "等老板确认后才能发货": "Waiting for the boss to confirm before shipping",
+  "没有要发的单，全部发完了": "Nothing to ship — all done",
+  "没有已发货的单": "No shipped orders",
+  "没有待处理的单": "No pending orders",
+  "没有改状态权限，请找老板开通": "No status permission — ask the boss to enable it",
+  "订单 {no} 将标记为「已完成」。": "Order {no} will be marked as completed.",
+  "已标记为已完成": "Marked as completed",
+  "今天": "Today",
+  "本周": "This week",
+  "本月": "This month",
+  "自定义": "Custom",
+  "查询": "Apply",
+  "订单数": "Orders",
+  "销售额": "Sales",
+  "平均每单": "Average order",
+  "不含已取消": "Excludes cancelled",
+  "销售额 ÷ 订单数": "Sales ÷ orders",
+  "热门商品": "Top products",
+  "热门客户": "Top customers",
+  "卖出数量": "Qty sold",
+  "导出报表": "Export report",
+  "已导出": "Exported",
+  "这个时间段没有订单": "No orders in this period",
+  "再来一单": "Reorder",
+  "已加入购物车": "Added to cart",
+  "这单没有商品明细，无法再来一单": "This order has no item details to reorder",
+  "以下商品没加进去（下架或没货）：{x}": "These items were not added (unavailable or out of stock): {x}",
+  "库存不够，只加了一部分：{x}": "Not enough stock — only part added: {x}",
 };
 
 /* 马来文（Bahasa Melayu）：覆盖登录、导航、订单、赊账、支持等主要界面；
@@ -2879,6 +2935,39 @@ const MS = {
   "<b>公司员工</b>：看本公司全部订单、代客户下单、看客户欠款；改状态/收款按邀请时勾选的权限。": "<b>Pekerja</b>: melihat semua pesanan syarikat, membuat pesanan untuk pelanggan, melihat baki pelanggan; hak status/bayaran mengikut pilihan semasa menjemput.",
   "展开": "Kembangkan",
   "没有邀请码不能注册，请向公司管理员索取邀请码": "Kod jemputan diperlukan — minta daripada pentadbir syarikat anda",
+  "派单": "Penghantaran",
+  "确认了的单排好队，照着拿货发货": "Pesanan disahkan beratur — ambil dan hantar",
+  "销售报表": "Laporan jualan",
+  "看卖了多少，导出给会计": "Lihat jualan, eksport untuk akauntan",
+  "发货": "Hantar",
+  "等老板确认后才能发货": "Tunggu bos sahkan sebelum hantar",
+  "没有要发的单，全部发完了": "Tiada pesanan untuk dihantar — semua siap",
+  "没有已发货的单": "Tiada pesanan dihantar",
+  "没有待处理的单": "Tiada pesanan menunggu",
+  "没有改状态权限，请找老板开通": "Tiada kebenaran tukar status — minta bos aktifkan",
+  "订单 {no} 将标记为「已完成」。": "Pesanan {no} akan ditanda selesai.",
+  "已标记为已完成": "Ditanda selesai",
+  "今天": "Hari ini",
+  "本周": "Minggu ini",
+  "本月": "Bulan ini",
+  "自定义": "Tersuai",
+  "查询": "Semak",
+  "订单数": "Bilangan pesanan",
+  "销售额": "Jumlah jualan",
+  "平均每单": "Purata setiap pesanan",
+  "不含已取消": "Tidak termasuk dibatalkan",
+  "销售额 ÷ 订单数": "Jualan ÷ pesanan",
+  "热门商品": "Produk terlaris",
+  "热门客户": "Pelanggan teratas",
+  "卖出数量": "Kuantiti terjual",
+  "导出报表": "Eksport laporan",
+  "已导出": "Dieksport",
+  "这个时间段没有订单": "Tiada pesanan dalam tempoh ini",
+  "再来一单": "Pesan semula",
+  "已加入购物车": "Ditambah ke troli",
+  "这单没有商品明细，无法再来一单": "Pesanan ini tiada butiran item untuk dipesan semula",
+  "以下商品没加进去（下架或没货）：{x}": "Item ini tidak ditambah (tidak tersedia atau kehabisan stok): {x}",
+  "库存不够，只加了一部分：{x}": "Stok tidak cukup — hanya sebahagian ditambah: {x}",
 };
 /* 三种语言：中文 / English / Bahasa Melayu（BM 没翻译到的词回落到英文） */
 const DICTS = { en: EN, ms: MS };
@@ -3000,6 +3089,8 @@ const ICONS = {
   cart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.5 11h10L20 7H6"/><circle cx="9" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/></svg>',
   box: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>',
   credit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="13" rx="3"/><path d="M2.5 10.5h19"/><circle cx="17" cy="14.5" r="1.2" fill="currentColor" stroke="none"/></svg>',
+  truck: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h12v11H2z"/><path d="M14 10h4l3 3v4h-7z"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>',
+  chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-8"/><path d="M22 20H2"/></svg>',
   download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 21h16"/></svg>'
 };
 
@@ -3007,7 +3098,7 @@ const ICONS = {
 /* 版本号：每次改动并部署都改成当前时间（yyyy-MM-dd.HHmm，例 v2026-11-22.1740），
    登录页左下角会显示它（BUILD · xxxKB），用来区分线上新旧版。
    同一分钟内连续部署，就在后面加 -r2 / -r3 … */
-const BUILD = 'v2026-12-12.0003';
+const BUILD = 'v2026-12-12.0004';
 
 /* 订单状态推送：状态改成功后通知订阅用户。只发不等人，失败也绝不影响改状态 */
 const PUSH_URL = 'https://gclmvcazzeikjguukhhz.supabase.co/functions/v1/send-order-push';
@@ -3068,6 +3159,8 @@ const VIEW_META = {
   account:   { icon: 'users', title: '我的账户', sub: '订单、欠款与联系方式' },
   products:  { icon: 'box', title: '商品管理', sub: '上架商品、改价、传图' },
   audit:     { icon: 'audit', title: '操作记录', sub: '谁在什么时候改了什么' },
+  dispatch:  { icon: 'truck', title: '派单', sub: '确认了的单排好队，照着拿货发货' },
+  report:    { icon: 'chart', title: '销售报表', sub: '看卖了多少，导出给会计' },
   setup:     { icon: 'gear', title: '系统配置', sub: 'Supabase 连接状态与数据库初始化脚本' }
 };
 
@@ -3978,13 +4071,14 @@ function navItems() {
   /* 顾客（顾客）登录后第一眼是菜单 */
   if (isCustomer()) return ['menu', 'account', 'orders', 'support'];
   /* 公司员工：订单 + 菜单 + 赊账 + 客服；商品/用户/设置仍只有管理员能进 */
-  if (isEmployee()) return ['orders', 'menu', 'credit', 'support'];
+  if (isEmployee()) return ['orders', 'dispatch', 'menu', 'credit', 'support'];
 
   const list = ['dashboard'];
   /* 平台方（super_admin）不参与任何公司的订单，连入口都不给 */
-  if (!isSuper()) list.push('orders', 'menu');
+  if (!isSuper()) list.push('orders', 'dispatch', 'menu');
   if (isStaff() && !isSuper()) list.push('credit');
   /* 平台方（super_admin）不看各公司商品，连入口都不给（同订单） */
+  if (isAdmin()) list.push('report');
   if (isStaff() && !isSuper()) list.push('products');
   if (isStaff()) list.push('users');
   if (isSuper()) list.push('companies');
@@ -4032,6 +4126,8 @@ async function switchView(id) {
   if (id === 'account' && !isCustomer()) return;
   if (id === 'orders' && isSuper()) return;   // 平台方没有订单视图
   if (id === 'products' && isSuper()) return; // 平台方不看商品视图
+  if (id === 'dispatch' && !(isAdmin() || isEmployee())) return;
+  if (id === 'report' && !isAdmin()) return;
 
   state.view = id;
   $$('.view').forEach(function (v) { v.classList.toggle('active', v.id === 'view-' + id); });
@@ -4054,6 +4150,8 @@ async function switchView(id) {
     products: '<button class="btn ghost sm" type="button" data-act="bulk-import">' + esc(t('批量导入')) + '</button>' +
       '<button class="btn primary sm" type="button" data-act="new-product">+ ' + esc(t('新增商品')) + '</button>',
     credit: '<button class="btn ghost sm" type="button" data-act="credit-refresh">' + esc(t('刷新')) + '</button>',
+    dispatch: '<button class="btn ghost sm" type="button" data-act="dispatch-refresh">' + esc(t('刷新')) + '</button>',
+    report: '<button class="btn ghost sm" type="button" data-act="report-refresh">' + esc(t('刷新')) + '</button>',
     audit: '<button class="btn ghost sm" type="button" data-act="audit-refresh">' + esc(t('刷新')) + '</button>',
     account: '<button class="btn primary sm" type="button" data-goto="menu">+ ' + esc(t('去下单')) + '</button>',
     support: '',
@@ -4071,6 +4169,8 @@ async function switchView(id) {
     else if (id === 'menu') await loadMenu();
     else if (id === 'products') await loadProducts();
     else if (id === 'credit') await loadCredit();
+    else if (id === 'dispatch') await loadDispatch();
+    else if (id === 'report') await loadReport();
     else if (id === 'audit') await loadAudit(0);
     else if (id === 'account') await loadAccount();
     else if (id === 'support') renderSupport();
@@ -4540,6 +4640,8 @@ function renderOrders() {
       }
       ops.push('<button class="link" type="button" data-act="edit-order" data-id="' + o.id + '">' + esc(t('编辑')) + '</button>');
       ops.push('<button class="link danger" type="button" data-act="del-order" data-id="' + o.id + '">' + esc(t('删除')) + '</button>');
+    } else if (isCustomer()) {
+      ops.push('<button class="link" type="button" data-act="reorder" data-id="' + o.id + '">' + esc(t('再来一单')) + '</button>');
     } else if (isEmployee() && o.company_id === myCompanyId()) {
       if (state.me.can_update_orders && o.status !== 'cancelled') {
         ops.push('<button class="link" type="button" data-act="emp-status" data-id="' + o.id + '">' + esc(t('改状态')) + '</button>');
@@ -7192,6 +7294,358 @@ function renderAudit() {
     '</div>';
 }
 
+
+/* ----------------------------------------------------------------------------
+ * 14.12 派单板 / 销售报表 / 再来一单
+ * -------------------------------------------------------------------------- */
+state.dispatch = { rows: [], items: {}, tab: 'confirmed', timer: null };
+state.report = { preset: 'month', from: '', to: '', rows: [], items: [] };
+
+function canDispatch() { return isAdmin() || isEmployee(); }
+function canDispatchAct() { return isAdmin() || (isEmployee() && !!(state.me && state.me.can_update_orders)); }
+
+async function fetchOrderItemsMap(ids) {
+  const map = {};
+  if (!ids.length) return map;
+  for (let i = 0; i < ids.length; i += 200) {
+    const chunk = ids.slice(i, i + 200);
+    const res = await sb.from('order_items')
+      .select('order_id,product_id,product_name,quantity,price,amount')
+      .in('order_id', chunk);
+    if (res.error) throw res.error;
+    (res.data || []).forEach(function (it) {
+      if (!map[it.order_id]) map[it.order_id] = [];
+      map[it.order_id].push(it);
+    });
+  }
+  return map;
+}
+
+async function loadDispatch() {
+  if (!sb || !state.me || !canDispatch()) return;
+  setBusy(true);
+  try {
+    const res = await sb.from('orders').select('*')
+      .eq('company_id', myCompanyId())
+      .in('status', ['pending', 'confirmed', 'shipped'])
+      .order('ordered_at', { ascending: true })
+      .limit(300);
+    if (res.error) throw res.error;
+    state.dispatch.rows = (res.data || []).map(function (o) {
+      o.amount = round2(o.amount); o.paid_amount = round2(o.paid_amount); return o;
+    });
+    try {
+      state.dispatch.items = await fetchOrderItemsMap(state.dispatch.rows.map(function (o) { return o.id; }));
+    } catch (e) { state.dispatch.items = {}; }
+  } finally { setBusy(false); }
+  renderDispatch();
+  clearInterval(state.dispatch.timer);
+  state.dispatch.timer = setInterval(function () {
+    if (state.view !== 'dispatch') { clearInterval(state.dispatch.timer); state.dispatch.timer = null; return; }
+    if (!$('#modalHost').hidden || !$('#confirmHost').hidden) return;
+    loadDispatch().catch(function () { /* 静默刷新 */ });
+  }, 30000);
+}
+
+function dispatchCard(o) {
+  const items = state.dispatch.items[o.id] || [];
+  const lines = items.length
+    ? items.map(function (it) {
+        return '<div class="disp-line"><span>' + esc(it.product_name) + '</span><b>× ' + num(it.quantity) + '</b></div>';
+      }).join('')
+    : '<div class="disp-line"><span>' + esc(o.product_name || '—') + '</span><b>× ' + num(o.quantity) + '</b></div>';
+  let action = '';
+  if (o.status === 'confirmed') {
+    action = canDispatchAct()
+      ? '<button class="btn primary block disp-btn" type="button" data-act="dispatch-ship" data-id="' + o.id + '">' + esc(t('发货')) + '</button>'
+      : '<div class="muted sm-text">' + esc(t('没有改状态权限，请找老板开通')) + '</div>';
+  } else if (o.status === 'shipped') {
+    action = canDispatchAct()
+      ? '<button class="btn primary block disp-btn" type="button" data-act="dispatch-complete" data-id="' + o.id + '">' + esc(t('完成')) + '</button>'
+      : '<div class="muted sm-text">' + esc(t('没有改状态权限，请找老板开通')) + '</div>';
+  } else {
+    action = '<div class="muted sm-text">' + esc(t('等老板确认后才能发货')) + '</div>';
+  }
+  return '<div class="card disp-card">' +
+    '<div class="disp-head"><span class="mono muted">' + esc(o.order_no || '—') + '</span>' +
+      '<span class="badge ' + (STATUS[o.status] || {}).cls + '">' + esc(t((STATUS[o.status] || {}).label || o.status)) + '</span></div>' +
+    '<div class="disp-cust">' + esc(o.customer_name || '—') +
+      (o.customer_phone ? ' <span class="muted sm-text">' + esc(o.customer_phone) + '</span>' : '') + '</div>' +
+    '<div class="disp-items">' + lines + '</div>' +
+    (o.remark ? '<div class="muted sm-text" style="margin-top:6px">' + esc(o.remark) + '</div>' : '') +
+    '<div class="disp-foot"><span class="muted sm-text">' + esc(fmtDate(o.ordered_at)) + '</span>' +
+      '<b>' + money(o.amount, companyCurrency(o.company_id)) + '</b></div>' +
+    action + '</div>';
+}
+
+function renderDispatch() {
+  const box = $('#dispatchBody');
+  if (!box) return;
+  const rows = state.dispatch.rows || [];
+  const counts = { pending: 0, confirmed: 0, shipped: 0 };
+  rows.forEach(function (o) { if (counts[o.status] !== undefined) counts[o.status]++; });
+  const tab = state.dispatch.tab;
+  const list = rows.filter(function (o) { return o.status === tab; });
+  const emptyText = tab === 'confirmed' ? t('没有要发的单，全部发完了')
+    : (tab === 'shipped' ? t('没有已发货的单') : t('没有待处理的单'));
+  box.innerHTML =
+    '<div class="disp-tabs">' +
+      ['confirmed', 'pending', 'shipped'].map(function (k) {
+        return '<button class="btn sm' + (tab === k ? ' primary' : ' ghost') + '" type="button" data-act="dispatch-tab" data-id="' + k + '">' +
+          esc(t(STATUS[k].label)) + ' · ' + counts[k] + '</button>';
+      }).join('') +
+      '<button class="btn ghost sm" type="button" data-act="dispatch-refresh" style="margin-left:auto">' + esc(t('刷新')) + '</button>' +
+    '</div>' +
+    (list.length
+      ? '<div class="disp-grid">' + list.map(dispatchCard).join('') + '</div>'
+      : '<div class="card"><div class="empty" style="padding:34px 16px"><b>' + esc(emptyText) + '</b></div></div>');
+}
+
+async function dispatchComplete(id) {
+  const o = (state.dispatch.rows || []).filter(function (x) { return x.id === id; })[0];
+  if (!o) return;
+  const ok = await confirmAction({
+    title: t('完成'),
+    text: tf('订单 {no} 将标记为「已完成」。', { no: o.order_no || '' }),
+    okText: t('完成')
+  });
+  if (!ok) return;
+  setBusy(true);
+  let res;
+  try { res = await sb.from('orders').update({ status: 'completed' }).eq('id', o.id); }
+  finally { setBusy(false); }
+  if (res && res.error) { toast(errMsg(res.error), 'error'); return; }
+  notifyOrderStatus(o, o.status, 'completed');
+  toast(t('已标记为已完成'), 'ok');
+  loadDispatch().catch(function () { /* 忽略 */ });
+  loadBell(true);
+}
+
+/* ---------------- 销售报表 ---------------- */
+function reportRange() {
+  const r = state.report;
+  const now = new Date();
+  const p = function (n) { return String(n).padStart(2, '0'); };
+  const ds = function (d) { return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); };
+  if (r.preset === 'custom' && r.from && r.to) return { from: r.from, to: r.to };
+  let start;
+  if (r.preset === 'today') start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  else if (r.preset === 'week') {
+    start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const dow = (start.getDay() + 6) % 7; /* 周一为一周开始 */
+    start.setDate(start.getDate() - dow);
+  } else start = new Date(now.getFullYear(), now.getMonth(), 1);
+  return { from: ds(start), to: ds(now) };
+}
+
+async function loadReport() {
+  if (!sb || !state.me || !isAdmin()) return;
+  const range = reportRange();
+  state.report.from = range.from;
+  state.report.to = range.to;
+  const fromIso = new Date(range.from + 'T00:00:00').toISOString();
+  const toIso = new Date(range.to + 'T23:59:59.999').toISOString();
+  setBusy(true);
+  try {
+    const all = [];
+    for (let from = 0; from < 20000; from += 1000) {
+      const res = await sb.from('orders').select('*')
+        .eq('company_id', myCompanyId())
+        .gte('ordered_at', fromIso).lte('ordered_at', toIso)
+        .order('ordered_at', { ascending: false })
+        .range(from, from + 999);
+      if (res.error) throw res.error;
+      const batch = res.data || [];
+      all.push.apply(all, batch);
+      if (batch.length < 1000) break;
+    }
+    state.report.rows = all.map(function (o) {
+      o.amount = round2(o.amount); o.paid_amount = round2(o.paid_amount); return o;
+    });
+    try {
+      const map = await fetchOrderItemsMap(state.report.rows.map(function (o) { return o.id; }));
+      state.report.items = [];
+      Object.keys(map).forEach(function (oid) {
+        map[oid].forEach(function (it) { state.report.items.push(it); });
+      });
+      state.report.itemsMap = map;
+    } catch (e) { state.report.items = []; state.report.itemsMap = {}; }
+  } finally { setBusy(false); }
+  renderReport();
+}
+
+function reportStats() {
+  const rows = (state.report.rows || []).filter(function (o) { return o.status !== 'cancelled'; });
+  const total = round2(rows.reduce(function (s, o) { return s + (Number(o.amount) || 0); }, 0));
+  const prodMap = {};
+  const withItems = {};
+  (state.report.items || []).forEach(function (it) {
+    withItems[it.order_id] = 1;
+    const order = (state.report.rows || []).filter(function (o) { return o.id === it.order_id; })[0];
+    if (!order || order.status === 'cancelled') return;
+    const name = String(it.product_name || '').trim();
+    if (!name) return;
+    if (!prodMap[name]) prodMap[name] = { name: name, qty: 0, amount: 0 };
+    prodMap[name].qty += Number(it.quantity) || 0;
+    prodMap[name].amount += Number(it.amount) || 0;
+  });
+  rows.forEach(function (o) {
+    if (withItems[o.id]) return;
+    const name = String(o.product_name || '').trim();
+    if (!name || /等\s*\d+\s*种商品/.test(name)) return;
+    if (!prodMap[name]) prodMap[name] = { name: name, qty: 0, amount: 0 };
+    prodMap[name].qty += Number(o.quantity) || 0;
+    prodMap[name].amount += Number(o.amount) || 0;
+  });
+  const custMap = {};
+  rows.forEach(function (o) {
+    const name = String(o.customer_name || '').trim() || '—';
+    if (!custMap[name]) custMap[name] = { name: name, n: 0, amount: 0 };
+    custMap[name].n++;
+    custMap[name].amount += Number(o.amount) || 0;
+  });
+  const topProducts = Object.keys(prodMap).map(function (k) { return prodMap[k]; })
+    .sort(function (a, b) { return b.amount - a.amount; }).slice(0, 10);
+  const topCustomers = Object.keys(custMap).map(function (k) { return custMap[k]; })
+    .sort(function (a, b) { return b.amount - a.amount; }).slice(0, 10);
+  return {
+    count: rows.length, total: total,
+    avg: rows.length ? round2(total / rows.length) : 0,
+    topProducts: topProducts, topCustomers: topCustomers
+  };
+}
+
+function renderReport() {
+  const box = $('#reportBody');
+  if (!box) return;
+  const r = state.report;
+  const cur = (state.company && state.company.currency) || 'SGD';
+  const s = reportStats();
+  const presetBtn = function (k, label) {
+    return '<button class="btn sm' + (r.preset === k ? ' primary' : ' ghost') + '" type="button" data-act="report-preset" data-id="' + k + '">' + esc(t(label)) + '</button>';
+  };
+  const prodRows = s.topProducts.map(function (x) {
+    return '<tr><td>' + esc(x.name) + '</td><td class="num">' + num(x.qty) + '</td>' +
+      '<td class="num strong">' + money(round2(x.amount), cur) + '</td></tr>';
+  }).join('');
+  const custRows = s.topCustomers.map(function (x) {
+    return '<tr><td>' + esc(x.name) + '</td><td class="num">' + x.n + '</td>' +
+      '<td class="num strong">' + money(round2(x.amount), cur) + '</td></tr>';
+  }).join('');
+  box.innerHTML =
+    '<div class="card toolbar report-tools">' +
+      presetBtn('today', '今天') + presetBtn('week', '本周') + presetBtn('month', '本月') + presetBtn('custom', '自定义') +
+      '<label class="field report-date"><span>' + esc(t('开始日期')) + '</span>' +
+        '<input class="input" type="date" id="reportFrom" value="' + esc(r.from) + '"></label>' +
+      '<label class="field report-date"><span>' + esc(t('结束日期')) + '</span>' +
+        '<input class="input" type="date" id="reportTo" value="' + esc(r.to) + '"></label>' +
+      '<button class="btn ghost sm" type="button" data-act="report-query">' + esc(t('查询')) + '</button>' +
+      '<button class="btn primary sm" type="button" data-act="report-export" style="margin-left:auto">' + esc(t('导出报表')) + '</button>' +
+    '</div>' +
+    '<div class="stat-grid">' +
+      '<div class="stat"><div class="stat-label">' + esc(t('订单数')) + '</div><div class="stat-value">' + s.count + '</div>' +
+        '<div class="stat-foot">' + esc(t('不含已取消')) + '</div></div>' +
+      '<div class="stat ok"><div class="stat-label">' + esc(t('销售额')) + '</div><div class="stat-value">' + money(s.total, cur) + '</div>' +
+        '<div class="stat-foot">' + esc(r.from + ' ~ ' + r.to) + '</div></div>' +
+      '<div class="stat info"><div class="stat-label">' + esc(t('平均每单')) + '</div><div class="stat-value">' + money(s.avg, cur) + '</div>' +
+        '<div class="stat-foot">' + esc(t('销售额 ÷ 订单数')) + '</div></div>' +
+    '</div>' +
+    (!s.count
+      ? '<div class="card"><div class="empty" style="padding:34px 16px"><b>' + esc(t('这个时间段没有订单')) + '</b></div></div>'
+      : '<div class="grid-2">' +
+          '<div class="card"><div class="card-head"><h3>' + esc(t('热门商品')) + '</h3></div>' +
+            '<div class="table-wrap"><table class="table"><thead><tr><th>' + esc(t('商品')) + '</th>' +
+            '<th class="num">' + esc(t('卖出数量')) + '</th><th class="num">' + esc(t('金额')) + '</th></tr></thead>' +
+            '<tbody>' + prodRows + '</tbody></table></div></div>' +
+          '<div class="card"><div class="card-head"><h3>' + esc(t('热门客户')) + '</h3></div>' +
+            '<div class="table-wrap"><table class="table"><thead><tr><th>' + esc(t('客户')) + '</th>' +
+            '<th class="num">' + esc(t('订单数')) + '</th><th class="num">' + esc(t('金额')) + '</th></tr></thead>' +
+            '<tbody>' + custRows + '</tbody></table></div></div>' +
+        '</div>');
+}
+
+function exportReportCsv() {
+  const rows = state.report.rows || [];
+  if (!rows.length) { toast(t('这个时间段没有订单'), 'warn'); return; }
+  const head = ['订单号', '下单时间', '客户', '商品', '数量', '金额', '货币', '付款状态', '已付', '未收', '状态'];
+  const lines = [head.map(function (h) { return csvCell(t(h)); }).join(',')];
+  rows.forEach(function (o) {
+    const items = (state.report.itemsMap || {})[o.id] || [];
+    const summary = items.length
+      ? items.map(function (it) { return it.product_name + ' x' + num(it.quantity); }).join('; ')
+      : (o.product_name || '');
+    lines.push([
+      o.order_no, fmtDate(o.ordered_at), o.customer_name, summary,
+      o.quantity, o.amount, companyCurrency(o.company_id),
+      t((PAYMENT[o.payment_status] || PAYMENT.unpaid).label),
+      Number(o.paid_amount) || 0, orderOwed(o),
+      t((STATUS[o.status] || {}).label || o.status)
+    ].map(csvCell).join(','));
+  });
+  const csv = '\uFEFF' + lines.join('\r\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'sales-report-' + state.report.from + '-' + state.report.to + '.csv';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  toast(t('已导出'), 'ok');
+}
+
+/* ---------------- 再来一单 ---------------- */
+async function reorderOrder(id) {
+  if (!sb || !state.me) return;
+  setBusy(true);
+  let items = [];
+  try {
+    const res = await sb.from('order_items')
+      .select('product_id,product_name,quantity')
+      .eq('order_id', id);
+    if (res.error) throw res.error;
+    items = res.data || [];
+    /* 商品要最新的价和库存：整表拉一次本公司的 */
+    const pr = await sb.from('products').select('*').eq('company_id', myCompanyId());
+    if (!pr.error && pr.data && pr.data.length) {
+      state.products = pr.data;
+      state.products.forEach(function (p) { p.price = round2(p.price); });
+    }
+  } catch (e) {
+    setBusy(false);
+    toast(errMsg(e), 'error');
+    return;
+  }
+  setBusy(false);
+  if (!items.length) { toast(t('这单没有商品明细，无法再来一单'), 'warn'); return; }
+
+  const skipped = [];
+  const partial = [];
+  let added = 0;
+  items.forEach(function (it) {
+    const p = (state.products || []).filter(function (x) { return x.id === it.product_id; })[0];
+    const qty = Number(it.quantity) || 0;
+    if (!p || !p.is_active || qty <= 0) { skipped.push(it.product_name); return; }
+    const cur = Number(state.cart[p.id]) || 0;
+    let want = Math.round((cur + qty) * 100) / 100;
+    if (p.stock !== null && p.stock !== undefined) {
+      const max = Number(p.stock) || 0;
+      if (max <= cur) { skipped.push(it.product_name); return; }
+      if (want > max) { want = max; partial.push(it.product_name); }
+    }
+    state.cart[p.id] = want;
+    added++;
+  });
+  saveCart();
+  if (added) toast(t('已加入购物车'), 'ok');
+  await switchView('menu');
+  if (skipped.length || partial.length) {
+    const parts = [];
+    if (skipped.length) parts.push(tf('以下商品没加进去（下架或没货）：{x}', { x: skipped.join('、') }));
+    if (partial.length) parts.push(tf('库存不够，只加了一部分：{x}', { x: partial.join('、') }));
+    alertBox(t('再来一单'), parts.join('；'));
+  }
+}
+
 /* ----------------------------------------------------------------------------
  * 14.11 导出 CSV
  * -------------------------------------------------------------------------- */
@@ -7421,7 +7875,8 @@ function accountHtml() {
       '<td>' + esc(o.product_name || '—') + '</td>' +
       '<td class="num">' + money(o.amount, companyCurrency(o.company_id)) + '</td>' +
       '<td><span class="badge ' + st.cls + '">' + esc(t(st.label)) + '</span></td>' +
-      '<td class="num ' + (owedOne > 0 ? 'strong' : 'muted') + '">' + (owedOne > 0 ? money(owedOne, companyCurrency(o.company_id)) : '—') + '</td></tr>';
+      '<td class="num ' + (owedOne > 0 ? 'strong' : 'muted') + '">' + (owedOne > 0 ? money(owedOne, companyCurrency(o.company_id)) : '—') + '</td>' +
+      '<td class="ops"><button class="link" type="button" data-act="reorder" data-id="' + o.id + '">' + esc(t('再来一单')) + '</button></td></tr>';
   }).join('');
 
   return '<div class="grid-2">' +
@@ -7462,7 +7917,7 @@ function accountHtml() {
     '<button class="btn ghost sm" type="button" data-goto="orders">' + esc(t('全部订单')) + '</button></div>' +
     '<div class="table-wrap"><table class="table"><thead><tr>' +
       '<th>' + esc(t('订单号')) + '</th><th>' + esc(t('下单时间')) + '</th><th>' + esc(t('商品')) + '</th>' +
-      '<th class="num">' + esc(t('金额')) + '</th><th>' + esc(t('状态')) + '</th><th class="num">' + esc(t('未收')) + '</th>' +
+      '<th class="num">' + esc(t('金额')) + '</th><th>' + esc(t('状态')) + '</th><th class="num">' + esc(t('未收')) + '</th><th class="ops">' + esc(t('操作')) + '</th>' +
     '</tr></thead><tbody>' + recentRows + '</tbody></table></div></div>';
 }
 
@@ -8492,6 +8947,26 @@ function bindEvents() {
         if (el.dataset.prod) { document.getElementById('bellPanel').hidden = true; switchView('products'); }
         else openBellOrder(el.dataset.id);
         break;
+      case 'dispatch-tab': state.dispatch.tab = id; renderDispatch(); break;
+      case 'dispatch-refresh': loadDispatch().catch(function (e) { toast(errMsg(e), 'error'); }); break;
+      case 'dispatch-ship': {
+        const o = (state.dispatch.rows || []).filter(function (x) { return x.id === id; })[0];
+        if (o) markShipped(o).then(function () { loadDispatch().catch(function () {}); });
+        break;
+      }
+      case 'dispatch-complete': dispatchComplete(id); break;
+      case 'report-preset': state.report.preset = id; loadReport().catch(function (e) { toast(errMsg(e), 'error'); }); break;
+      case 'report-refresh': loadReport().catch(function (e) { toast(errMsg(e), 'error'); }); break;
+      case 'report-query': {
+        const f = document.getElementById('reportFrom'), tt = document.getElementById('reportTo');
+        if (f && tt && f.value && tt.value) {
+          state.report.preset = 'custom'; state.report.from = f.value; state.report.to = tt.value;
+          loadReport().catch(function (e) { toast(errMsg(e), 'error'); });
+        }
+        break;
+      }
+      case 'report-export': exportReportCsv(); break;
+      case 'reorder': reorderOrder(id); break;
       case 'credit-refresh': loadCredit().catch(function (e) { toast(errMsg(e), 'error'); }); break;
       case 'credit-open': state.creditOpen[el.dataset.key] = !state.creditOpen[el.dataset.key]; renderCredit(); break;
       case 'credit-remind': creditRemind(el.dataset.key); break;
