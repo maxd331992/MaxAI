@@ -1,7 +1,7 @@
 {
-  "name": "MaxAI Portal",
-  "short_name": "MaxAI Portal",
-  "description": "MaxAI Portal — Your company order platform",
+  "name": "MaxAI One Portal",
+  "short_name": "MaxAI One Portal",
+  "description": "MaxAI One Portal — Your company order platform",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
