@@ -992,7 +992,7 @@ tr.credit-detail > td{background:rgba(255,255,255,.025);padding:0 !important}
         </div>
         <p class="hint" style="margin:8px 0 14px" data-i18n="页面已经打开，但管理员还没把数据库连接写进这个网页，所以暂时无法登录或注册。请联系管理员完成配置。">页面已经打开，但管理员还没把数据库连接写进这个网页，所以暂时无法登录或注册。请联系管理员完成配置。</p>
         <div class="copy-box" style="margin-bottom:10px">
-          <code>Max Dee · +65 87171111</code>
+          <code>Max Dee · +65 89786104</code>
           <a class="btn whatsapp sm" target="_blank" rel="noopener" id="cfgGuestWa" data-i18n="WhatsApp">WhatsApp</a>
         </div>
         <p class="hint" data-i18n="（如果你是管理员：请把 Project URL 和 anon key 写进文件顶部的两个常量，再重新上传到 GitHub Pages）">（如果你是管理员：请把 Project URL 和 anon key 写进文件顶部的两个常量，再重新上传到 GitHub Pages）</p>
@@ -1060,7 +1060,7 @@ tr.credit-detail > td{background:rgba(255,255,255,.025);padding:0 !important}
           <input class="input" name="invite_code" id="inviteCode" maxlength="24" autocomplete="off" spellcheck="false" placeholder="MX-XXXXXX" style="font-family: var(--mono); letter-spacing: 0.14em; text-transform: uppercase;">
           <span class="field-note">
             <span data-i18n="没有邀请码？">没有邀请码？</span>
-            <a class="link" id="noCodeWa" target="_blank" rel="noopener" data-i18n="WhatsApp 联系管理员" href="https://wa.me/6587171111?text=%E4%BD%A0%E5%A5%BD%20Max%EF%BC%8C%E6%88%91%E9%9C%80%E8%A6%81%E4%B8%80%E4%B8%AA%20MaxAI%20One%20%C2%B7%20Portal%20%E7%9A%84%E9%82%80%E8%AF%B7%E7%A0%81%E3%80%82">WhatsApp 联系管理员</a>
+            <a class="link" id="noCodeWa" target="_blank" rel="noopener" data-i18n="WhatsApp 联系管理员" href="https://wa.me/6589786104?text=%E4%BD%A0%E5%A5%BD%20Max%EF%BC%8C%E6%88%91%E9%9C%80%E8%A6%81%E4%B8%80%E4%B8%AA%20MaxAI%20One%20%C2%B7%20Portal%20%E7%9A%84%E9%82%80%E8%AF%B7%E7%A0%81%E3%80%82">WhatsApp 联系管理员</a>
           </span>
         </label>
         <label class="field"><span data-i18n="姓名">姓名</span>
@@ -1385,7 +1385,7 @@ tr.credit-detail > td{background:rgba(255,255,255,.025);padding:0 !important}
                   <div class="agent-role" data-i18n="管理员">管理员</div>
                 </div>
               </div>
-              <a class="agent-phone" id="supportPhone" href="tel:+6587171111">+6587171111</a>
+              <a class="agent-phone" id="supportPhone" href="tel:+6589786104">+6589786104</a>
               <div class="agent-cap" data-i18n="WhatsApp / 电话同号，遇到问题直接联系">WhatsApp / 电话同号，遇到问题直接联系</div>
               <div class="share-actions">
                 <a class="btn whatsapp" id="supportWa" target="_blank" rel="noopener">
@@ -1692,7 +1692,7 @@ const EN = {
   "保存新密码": "Save password",
   "密码已更新，请用新密码登录": "Password updated — sign in with it.",
   "我知道了": "Got it",
-  "最后更新：2026-11 · 如需纸质版本或提出异议，请联系你所在公司的管理员": "Last updated: Nov 2026 · For a written copy or objections, WhatsApp Max Dee +6587171111",
+  "最后更新：2026-11 · 如需纸质版本或提出异议，请联系你所在公司的管理员": "Last updated: Nov 2026 · For a written copy or objections, WhatsApp Max Dee +6589786104",
   "不放在网页里": "Not embedded",
   "为了防止访客看到表结构和权限策略，初始化 SQL 不再写进这个网页。请在部署包里的 supabase-schema.sql 文件中打开，整段复制到 Supabase → SQL Editor 执行。": "The init SQL is no longer embedded here, so visitors cannot read your schema. Open supabase-schema.sql from the deploy package and run it in Supabase → SQL Editor.",
   "注册": "Sign up",
@@ -3227,7 +3227,7 @@ const ICONS = {
 /* 版本号：每次改动并部署都改成当前时间（yyyy-MM-dd.HHmm，例 v2026-11-22.1740），
    登录页左下角会显示它（BUILD · xxxKB），用来区分线上新旧版。
    同一分钟内连续部署，就在后面加 -r2 / -r3 … */
-const BUILD = 'v2026-12-21.2305';
+const BUILD = 'v2026-12-21.2312';
 
 /* 订单状态推送：状态改成功后通知订阅用户。只发不等人，失败也绝不影响改状态 */
 const PUSH_URL = 'https://gclmvcazzeikjguukhhz.supabase.co/functions/v1/send-order-push';
@@ -3272,9 +3272,9 @@ function notifyNewOrder(o, compName) {
 const SUPPORT = {
   name: 'Max Dee',
   role: '管理员',
-  phone: '+6587171111',
-  phoneE164: '+6587171111',
-  wa: '6587171111'
+  phone: '+6589786104',
+  phoneE164: '+6589786104',
+  wa: '6589786104'
 };
 
 const VIEW_META = {
@@ -3875,7 +3875,7 @@ function legalText(which) {
         ['4. 存放与访问', '数据存放于 Supabase 云数据库，按角色权限访问：超级管理员、公司管理员、以及您本人（仅自己的记录）。'],
         ['5. 不出售、不投放广告', '我们不出售、不出租您的个人资料，也不提供给第三方用于广告。'],
         ['6. 您的权利（PDPA）', '您可以要求查阅、更正或删除您的个人资料，我们会在合理时间内处理。'],
-        ['7. 联系方式', 'WhatsApp 联系 Max Dee：+6587171111。']
+        ['7. 联系方式', 'WhatsApp 联系 Max Dee：+6589786104。']
       ]
     }
   };
@@ -3902,7 +3902,7 @@ function legalText(which) {
         ['4. Storage and access', 'Data is stored in Supabase (a cloud database). Access is role-based: super admin, company admin, and you (your own records).'],
         ['5. No selling, no ads', 'We do not sell or rent your personal data, and we do not share it with third parties for advertising.'],
         ['6. Your rights (PDPA)', 'You may ask to access, correct or delete your personal data. We will respond within a reasonable time.'],
-        ['7. Contact', 'WhatsApp Max Dee at +6587171111.']
+        ['7. Contact', 'WhatsApp Max Dee at +6589786104.']
       ]
     }
   };
@@ -3929,7 +3929,7 @@ function legalText(which) {
         ['4. Penyimpanan dan akses', 'Data disimpan dalam Supabase (pangkalan data awan). Akses adalah berdasarkan peranan: pentadbir platform, pentadbir syarikat, dan anda (rekod anda sendiri).'],
         ['5. Tiada jualan, tiada iklan', 'Kami tidak menjual atau menyewa data peribadi anda, dan tidak berkongsinya dengan pihak ketiga untuk pengiklanan.'],
         ['6. Hak anda (PDPA)', 'Anda boleh meminta akses, pembetulan atau pemadaman data peribadi anda. Kami akan bertindak balas dalam tempoh yang munasabah.'],
-        ['7. Hubungi', 'WhatsApp Max Dee di +6587171111.']
+        ['7. Hubungi', 'WhatsApp Max Dee di +6589786104.']
       ]
     }
   };
