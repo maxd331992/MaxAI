@@ -420,6 +420,18 @@ code,pre,.mono{font-family:var(--mono);font-variant-ligatures:none}
 .lang-switch button:hover{color:var(--ink)}
 .lang-switch button.on{background:rgba(34,211,238,.16);color:#7ce9ff;box-shadow:inset 0 0 0 1px rgba(34,211,238,.3)}
 .side-foot .lang-switch button{flex:1}
+/* lang icon button + menu (2026-12-21) */
+.lang-menu-wrap{position:relative;display:inline-block}
+.lang-icon-btn{display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:#fff;cursor:pointer;transition:.15s}
+.lang-icon-btn:hover{background:rgba(255,255,255,.1);color:#fff}
+.lang-icon-btn svg{width:21px;height:21px;display:block;flex:none}
+.lang-icon-btn .lang-cur{font-size:12px;font-weight:700;color:var(--ink-2);letter-spacing:.02em}
+.lang-caret{width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid var(--muted);flex:none}
+.lang-menu{position:absolute;bottom:calc(100% + 6px);left:0;min-width:136px;padding:4px;border-radius:11px;background:#131a2c;border:1px solid var(--line);box-shadow:0 18px 40px -12px rgba(0,0,0,.7);z-index:90;display:flex;flex-direction:column;gap:2px}
+.lang-menu[hidden]{display:none}
+.lang-menu button{border:0;background:transparent;color:var(--muted);font-size:12.5px;font-weight:700;padding:7px 10px;border-radius:7px;cursor:pointer;text-align:left;transition:.15s}
+.lang-menu button:hover{color:var(--ink);background:rgba(255,255,255,.05)}
+.lang-menu button.on{background:rgba(34,211,238,.16);color:#7ce9ff}
 
 .content{padding:22px;width:100%;max-width:1400px;margin:0 auto;flex:1}
 .view{display:none;animation:fade .2s ease}
@@ -1096,11 +1108,7 @@ tr.credit-detail > td{background:rgba(255,255,255,.025);padding:0 !important}
       <div class="build-stamp" style="font-size:11px;color:#8b96b3">MaxAI One · UEN 53537291D</div>
       <div class="build-stamp" id="buildStamp"></div>
       <div style="margin-top:12px">
-        <div class="lang-switch" data-lang-switch="">
-          <button type="button" data-act="lang" data-lang="zh" class="on">中文</button>
-          <button type="button" data-act="lang" data-lang="en">EN</button>
-          <button type="button" data-act="lang" data-lang="ms">BM</button>
-        </div>
+        <div class="lang-menu-wrap"><button type="button" class="lang-icon-btn" data-act="lang-menu" aria-haspopup="true" aria-label="Language"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="11.6" height="11.6" rx="3"/><path d="M15.8 9.4h2a3 3 0 0 1 3 3v5.4a3 3 0 0 1-3 3h-5.4a3 3 0 0 1-3-3v-2"/><text x="8.8" y="11.4" text-anchor="middle" font-size="7.2" font-weight="700" fill="currentColor" stroke="none">&#25991;</text><text x="15.1" y="17.9" text-anchor="middle" font-size="7.2" font-weight="700" fill="currentColor" stroke="none">A</text></svg><span class="lang-cur">&#20013;&#25991;</span><span class="lang-caret" aria-hidden="true"></span></button><div class="lang-menu" data-lang-switch hidden><button type="button" data-act="lang" data-lang="zh" class="on">中文</button><button type="button" data-act="lang" data-lang="en">EN</button><button type="button" data-act="lang" data-lang="ms">BM</button></div></div>
       </div>
 
       <!-- 只给管理员看：file:// 本地打开 或 已登录进「系统配置」 -->
@@ -1143,11 +1151,7 @@ tr.credit-detail > td{background:rgba(255,255,255,.025);padding:0 !important}
           <div class="user-role" id="userRole">公司管理员</div>
         </div>
       </div>
-      <div class="lang-switch" data-lang-switch="" style="width:100%;margin-bottom:8px">
-        <button type="button" data-act="lang" data-lang="zh" class="on">中</button>
-        <button type="button" data-act="lang" data-lang="en">EN</button>
-        <button type="button" data-act="lang" data-lang="ms">BM</button>
-      </div>
+      <div style="margin-bottom:8px"><div class="lang-menu-wrap"><button type="button" class="lang-icon-btn" data-act="lang-menu" aria-haspopup="true" aria-label="Language"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="11.6" height="11.6" rx="3"/><path d="M15.8 9.4h2a3 3 0 0 1 3 3v5.4a3 3 0 0 1-3 3h-5.4a3 3 0 0 1-3-3v-2"/><text x="8.8" y="11.4" text-anchor="middle" font-size="7.2" font-weight="700" fill="currentColor" stroke="none">&#25991;</text><text x="15.1" y="17.9" text-anchor="middle" font-size="7.2" font-weight="700" fill="currentColor" stroke="none">A</text></svg><span class="lang-cur">&#20013;&#25991;</span><span class="lang-caret" aria-hidden="true"></span></button><div class="lang-menu" data-lang-switch hidden><button type="button" data-act="lang" data-lang="zh" class="on">中文</button><button type="button" data-act="lang" data-lang="en">EN</button><button type="button" data-act="lang" data-lang="ms">BM</button></div></div></div>
       <button class="btn dark-ghost block sm" style="margin-bottom:8px" data-act="my-profile" data-i18n="我的资料">我的资料</button>
       <button class="btn dark-ghost block sm" style="margin-bottom:8px" data-act="change-pw" data-i18n="修改密码">修改密码</button>
       <button class="btn dark-ghost block sm" data-act="logout" data-i18n="退出登录">退出登录</button>
@@ -3223,7 +3227,7 @@ const ICONS = {
 /* 版本号：每次改动并部署都改成当前时间（yyyy-MM-dd.HHmm，例 v2026-11-22.1740），
    登录页左下角会显示它（BUILD · xxxKB），用来区分线上新旧版。
    同一分钟内连续部署，就在后面加 -r2 / -r3 … */
-const BUILD = 'v2026-12-21.1152';
+const BUILD = 'v2026-12-21.1255';
 
 /* 订单状态推送：状态改成功后通知订阅用户。只发不等人，失败也绝不影响改状态 */
 const PUSH_URL = 'https://gclmvcazzeikjguukhhz.supabase.co/functions/v1/send-order-push';
@@ -9750,6 +9754,41 @@ document.addEventListener('DOMContentLoaded', boot);
       m.addedNodes.forEach(function (n) { if (n.nodeType === 1) scan(n); });
     });
   }).observe(document.body, { childList: true, subtree: true });
+})();
+</script>
+
+<script>
+/* lang menu toggle + current label sync (2026-12-21) */
+(function () {
+  function closeAll(except) {
+    document.querySelectorAll('.lang-menu').forEach(function (m) { if (m !== except) m.hidden = true; });
+  }
+  function syncLabels() {
+    var dl = String(document.documentElement.lang || '').toLowerCase();
+    var l = dl.indexOf('zh') === 0 ? 'zh' : (dl.indexOf('ms') === 0 ? 'ms' : (dl.indexOf('en') === 0 ? 'en' : ''));
+    if (!l) { try { l = localStorage.getItem('maxai.lang') || ''; } catch (e) {} }
+    if (l !== 'en' && l !== 'ms' && l !== 'zh') {
+      var nav = String(navigator.language || 'en').toLowerCase();
+      l = nav.indexOf('zh') === 0 ? 'zh' : (nav.indexOf('ms') === 0 ? 'ms' : 'en');
+    }
+    var label = l === 'en' ? 'EN' : (l === 'ms' ? 'BM' : '\u4e2d\u6587');
+    document.querySelectorAll('.lang-cur').forEach(function (el) { el.textContent = label; });
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-act="lang-menu"]');
+    if (t) {
+      e.stopPropagation();
+      var w = t.closest('.lang-menu-wrap');
+      var menu = w ? w.querySelector('.lang-menu') : null;
+      if (menu) { var willOpen = menu.hidden; closeAll(menu); menu.hidden = !willOpen; }
+      return;
+    }
+    if (e.target.closest('[data-act="lang"]')) { setTimeout(function () { closeAll(); syncLabels(); }, 0); return; }
+    if (!e.target.closest('.lang-menu-wrap')) closeAll();
+  }, true);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(); });
+  new MutationObserver(syncLabels).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', syncLabels); else syncLabels();
 })();
 </script>
 </body></html>
