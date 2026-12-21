@@ -221,12 +221,12 @@ code,pre,.mono{font-family:var(--mono);font-variant-ligatures:none}
 }
 .brand-name .wm-max{color:#fff;font-weight:600}
 .brand-name .wm-one{color:#9aa3b8;font-weight:400;margin-left:.12em}
-/* B 版页头 lockup（2026-12-21 Max 定版）：Inter 文字实现，浅色底板保证深色字在深色页可读 */
-.lockup{display:inline-flex;align-items:center;background:#f4f7fa;border-radius:10px;padding:.42em .62em;font-family:"Inter","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;line-height:1;white-space:nowrap}
-.lockup .lk-max{color:#10263f;font-weight:700}
-.lockup .lk-one{color:#808890;font-weight:400;margin-left:.30em}
-.lockup .lk-sep{width:2px;align-self:stretch;background:#bec6ce;margin:0 .55em;border-radius:1px}
-.lockup .lk-prod{color:#3e5e7a;font-weight:400}
+/* B 版页头 lockup（2026-12-21 Max 定版）：Inter 文字实现；Portal 是深色底，按 Max 指示变通用浅色字，不用浅色底板 */
+.lockup{display:inline-flex;align-items:center;background:transparent;padding:.1em 0;font-family:"Inter","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;line-height:1;white-space:nowrap}
+.lockup .lk-max{color:#ffffff;font-weight:700}
+.lockup .lk-one{color:#9aa7b4;font-weight:400;margin-left:.30em}
+.lockup .lk-sep{width:2px;align-self:stretch;background:#5f7185;margin:0 .55em;border-radius:1px}
+.lockup .lk-prod{color:#7fa8cc;font-weight:400}
 .auth-card .lockup{font-size:26px;border-radius:12px}
 .sidebar .brand{flex-direction:column;align-items:flex-start;gap:9px}
 .sidebar .lockup{font-size:16px;border-radius:9px}
@@ -3223,7 +3223,7 @@ const ICONS = {
 /* 版本号：每次改动并部署都改成当前时间（yyyy-MM-dd.HHmm，例 v2026-11-22.1740），
    登录页左下角会显示它（BUILD · xxxKB），用来区分线上新旧版。
    同一分钟内连续部署，就在后面加 -r2 / -r3 … */
-const BUILD = 'v2026-12-21.1140';
+const BUILD = 'v2026-12-21.1152';
 
 /* 订单状态推送：状态改成功后通知订阅用户。只发不等人，失败也绝不影响改状态 */
 const PUSH_URL = 'https://gclmvcazzeikjguukhhz.supabase.co/functions/v1/send-order-push';
