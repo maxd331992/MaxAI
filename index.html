@@ -32,6 +32,9 @@
 </script>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>/* ==========================================================================
    MaxAI One Portal · 深色科技风主题
    ========================================================================== */
@@ -218,6 +221,15 @@ code,pre,.mono{font-family:var(--mono);font-variant-ligatures:none}
 }
 .brand-name .wm-max{color:#fff;font-weight:600}
 .brand-name .wm-one{color:#9aa3b8;font-weight:400;margin-left:.12em}
+/* B 版页头 lockup（2026-12-21 Max 定版）：Inter 文字实现，浅色底板保证深色字在深色页可读 */
+.lockup{display:inline-flex;align-items:center;background:#f4f7fa;border-radius:10px;padding:.42em .62em;font-family:"Inter","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;line-height:1;white-space:nowrap}
+.lockup .lk-max{color:#10263f;font-weight:700}
+.lockup .lk-one{color:#808890;font-weight:400;margin-left:.30em}
+.lockup .lk-sep{width:2px;align-self:stretch;background:#bec6ce;margin:0 .55em;border-radius:1px}
+.lockup .lk-prod{color:#3e5e7a;font-weight:400}
+.auth-card .lockup{font-size:26px;border-radius:12px}
+.sidebar .brand{flex-direction:column;align-items:flex-start;gap:9px}
+.sidebar .lockup{font-size:16px;border-radius:9px}
 .brand-sub{font-size:11px;color:var(--muted);margin-top:2px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* ==========================================================================
@@ -951,9 +963,8 @@ tr.credit-detail > td{background:rgba(255,255,255,.025);padding:0 !important}
 <div class="auth" id="authScreen">
   <div class="auth-card">
     <div class="brand">
-      <span class="brand-name"><span class="wm-max">MaxAI</span><span class="wm-one">One</span></span>
+      <span class="lockup"><span class="lk-max">MaxAI</span><span class="lk-one">One</span><span class="lk-sep" aria-hidden="true"></span><span class="lk-prod">Portal</span></span>
       <div class="brand-text">
-        <div class="brand-name"><span class="wm-max">Portal</span></div>
         <div class="brand-sub" data-i18n="您的公司订单平台">您的公司订单平台</div>
       </div>
     </div>
@@ -1115,9 +1126,8 @@ tr.credit-detail > td{background:rgba(255,255,255,.025);padding:0 !important}
 <div class="app" id="appShell" hidden>
   <aside class="sidebar" id="sidebar">
     <div class="brand">
-      <span class="brand-name"><span class="wm-max">MaxAI</span><span class="wm-one">One</span></span>
+      <span class="lockup"><span class="lk-max">MaxAI</span><span class="lk-one">One</span><span class="lk-sep" aria-hidden="true"></span><span class="lk-prod">Portal</span></span>
       <div class="brand-text">
-        <div class="brand-name"><span class="wm-max">Portal</span></div>
         <div class="brand-sub" id="sideCompany"></div>
       </div>
     </div>
@@ -3212,7 +3222,7 @@ const ICONS = {
 /* 版本号：每次改动并部署都改成当前时间（yyyy-MM-dd.HHmm，例 v2026-11-22.1740），
    登录页左下角会显示它（BUILD · xxxKB），用来区分线上新旧版。
    同一分钟内连续部署，就在后面加 -r2 / -r3 … */
-const BUILD = 'v2026-12-12.0005';
+const BUILD = 'v2026-12-21.1125';
 
 /* 订单状态推送：状态改成功后通知订阅用户。只发不等人，失败也绝不影响改状态 */
 const PUSH_URL = 'https://gclmvcazzeikjguukhhz.supabase.co/functions/v1/send-order-push';
