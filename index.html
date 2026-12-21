@@ -4,24 +4,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <link rel="canonical" href="https://portal.maxaione.com/" />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="MaxAI One Portal" />
-    <meta property="og:title" content="MaxAI One Portal" />
-    <meta property="og:description" content="MaxAI One Portal — order platform for small businesses: QR ordering, dispatch board, sales reports." />
+    <meta property="og:site_name" content="MaxAI One · Portal" />
+    <meta property="og:title" content="MaxAI One · Portal" />
+    <meta property="og:description" content="MaxAI One · Portal — order platform for small businesses: QR ordering, dispatch board, sales reports." />
     <meta property="og:url" content="https://portal.maxaione.com/" />
     <meta property="og:image" content="https://portal.maxaione.com/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="MaxAI One Portal" />
-    <meta name="twitter:description" content="MaxAI One Portal — order platform for small businesses: QR ordering, dispatch board, sales reports." />
+    <meta name="twitter:title" content="MaxAI One · Portal" />
+    <meta name="twitter:description" content="MaxAI One · Portal — order platform for small businesses: QR ordering, dispatch board, sales reports." />
     <meta name="twitter:image" content="https://portal.maxaione.com/og-image.png" />
 <meta name="theme-color" content="#05070e">
-<meta name="description" content="MaxAI One Portal — order platform for small businesses: QR ordering, dispatch board, sales reports.">
-<title>MaxAI One Portal · 您的公司订单平台</title>
+<meta name="description" content="MaxAI One · Portal — order platform for small businesses: QR ordering, dispatch board, sales reports.">
+<title>MaxAI One · Portal</title>
 <link rel="manifest" href="/manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="MaxAI One Portal">
+<meta name="apple-mobile-web-app-title" content="MaxAI One · Portal">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
@@ -36,7 +36,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>/* ==========================================================================
-   MaxAI One Portal · 深色科技风主题
+   MaxAI One · Portal · 深色科技风主题
    ========================================================================== */
 :root{
   --bg:#05070e;
@@ -1450,7 +1450,7 @@ tr.credit-detail > td{background:rgba(255,255,255,.025);padding:0 !important}
 <div id="toastHost"></div>
 
 <script>/* ============================================================================
- * MaxAI One Portal · 多公司订单中台
+ * MaxAI One · Portal · 多公司订单中台
  * 纯前端单文件：Supabase Auth 负责登录，Postgres RLS 负责数据隔离
  * ========================================================================== */
 
@@ -3132,7 +3132,7 @@ function applyI18n(root) {
     b.classList.toggle('on', b.dataset.lang === lang);
   });
   document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang;
-  document.title = 'MaxAI One Portal · ' + t('您的公司订单平台');
+  document.title = 'MaxAI One · Portal';
 }
 
 function setLang(next) {
@@ -3227,7 +3227,7 @@ const ICONS = {
 /* 版本号：每次改动并部署都改成当前时间（yyyy-MM-dd.HHmm，例 v2026-11-22.1740），
    登录页左下角会显示它（BUILD · xxxKB），用来区分线上新旧版。
    同一分钟内连续部署，就在后面加 -r2 / -r3 … */
-const BUILD = 'v2026-12-21.1255';
+const BUILD = 'v2026-12-21.2258';
 
 /* 订单状态推送：状态改成功后通知订阅用户。只发不等人，失败也绝不影响改状态 */
 const PUSH_URL = 'https://gclmvcazzeikjguukhhz.supabase.co/functions/v1/send-order-push';
@@ -6088,7 +6088,7 @@ function whatsappUrl(text, phone) {
 function inviteShareText(inv) {
   const link = inviteLink(inv.code);
   const company = (state.companyMap[inv.company_id] && state.companyMap[inv.company_id].name) ||
-    (state.company ? state.company.name : 'MaxAI One Portal');
+    (state.company ? state.company.name : 'MaxAI One · Portal');
   return tf('你好！{c} 邀请你加入 MaxAI One Portal 订单管理系统。\n邀请码：{code}\n点开链接注册（会自动填好邀请码）：\n{link}\n有问题 WhatsApp 联系 {admin}：{phone}',
     { c: company, code: inv.code, link: link, admin: SUPPORT.name, phone: SUPPORT.phone });
 }
@@ -6319,7 +6319,7 @@ async function pollNewOrder() {
     toast(t('新订单') + '：' + body, 'ok');
     if (window.Notification && Notification.permission === 'granted') {
       try {
-        const n = new Notification('MaxAI One Portal · ' + t('新订单'), { body: body, tag: o.id });
+        const n = new Notification('MaxAI One · Portal · ' + t('新订单'), { body: body, tag: o.id });
         n.onclick = function () { window.focus(); switchView('orders'); n.close(); };
       } catch (e) { /* 忽略 */ }
     }
